@@ -15,8 +15,8 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -122,8 +122,9 @@ class PosController extends Controller
                 'tipe' => 'masuk',
                 'is_lembur' => false,
                 'status' => 'Hadir',
-                'catatan' => 'Otomatis tercatat hadir saat masuk kasir',
+                'catatan' => 'Otomatis tercatat hadir saat login kasir',
                 'waktu' => $nowJkt->format('d/m/Y, H.i.s'),
+                'tanggal_kerja' => $nowJkt->toDateString(),
                 'latitude' => $validated['latitude'] ?? null,
                 'longitude' => $validated['longitude'] ?? null,
                 'akurasi' => $validated['akurasi'] ?? null,
@@ -271,10 +272,10 @@ class PosController extends Controller
             File::makeDirectory($dir, 0755, true);
         }
 
-        $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
         $file->move($dir, $filename);
 
-        return 'uploads/produk/' . $filename;
+        return 'uploads/produk/'.$filename;
     }
 
     private function deleteLocalImage(?string $path): void
@@ -532,7 +533,7 @@ class PosController extends Controller
             }
 
             return Penjualan::create([
-                'kode_transaksi' => 'TRX-' . substr((string) now()->getTimestampMs(), -6),
+                'kode_transaksi' => 'TRX-'.substr((string) now()->getTimestampMs(), -6),
                 'kasir' => $user['username'],
                 'items' => $lineItems,
                 'total' => $total,
@@ -572,9 +573,36 @@ class PosController extends Controller
             return response()->json(['message' => 'Silakan masuk sebagai Kasir terlebih dahulu.'], 403);
         }
 
+        $validated = $request->validate([
+            'shift' => ['required', 'string', 'max:100'],
+            'status' => ['required', 'in:Hadir,Izin,Sakit'],
+            'catatan' => ['nullable', 'string', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'akurasi' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $nowJkt = now('Asia/Jakarta');
+        $isLembur = str_contains(strtolower($validated['shift']), 'lembur');
+
+        $absensi = Absensi::create([
+            'karyawan' => $user['username'],
+            'shift' => $validated['shift'],
+            'tipe' => 'masuk',
+            'is_lembur' => $isLembur,
+            'status' => $validated['status'],
+            'catatan' => ($validated['catatan'] ?? '') ?: 'Dicatat dari halaman kasir',
+            'waktu' => $nowJkt->format('d/m/Y, H.i.s'),
+            'tanggal_kerja' => $nowJkt->toDateString(),
+            'latitude' => $validated['latitude'] ?? null,
+            'longitude' => $validated['longitude'] ?? null,
+            'akurasi' => $validated['akurasi'] ?? null,
+        ]);
+
         return response()->json([
-            'message' => 'Gunakan QR absensi Masuk atau Pulang yang disediakan pemilik toko.',
-        ], 410);
+            'message' => 'Absensi berhasil dicatat secara real-time!',
+            'absensi' => $absensi,
+        ], 201);
     }
 
     public function absenQrPage(Request $request): View
@@ -679,7 +707,7 @@ class PosController extends Controller
                 'tipe' => $tipe,
                 'is_lembur' => $isLembur,
                 'status' => 'Hadir',
-                'catatan' => ($validated['catatan'] ?? '') ?: ('Scan QR ' . ucfirst($tipe)),
+                'catatan' => ($validated['catatan'] ?? '') ?: ('Scan QR '.ucfirst($tipe)),
                 'waktu' => $nowJkt->format('d/m/Y, H.i.s'),
                 'tanggal_kerja' => $today,
                 'latitude' => $validated['latitude'],
@@ -713,7 +741,7 @@ class PosController extends Controller
         Setting::setValue($key, $newToken);
 
         return response()->json([
-            'message' => 'QR Absen ' . ucfirst($validated['tipe']) . ' berhasil diperbarui!',
+            'message' => 'QR Absen '.ucfirst($validated['tipe']).' berhasil diperbarui!',
             'token' => $newToken,
         ]);
     }
@@ -800,15 +828,15 @@ class PosController extends Controller
         $profit = $omset - $kulakan;
 
         $periodeLabel = ($startDate || $endDate)
-            ? ($startDate ?: 'Awal') . ' s/d ' . ($endDate ?: 'Sekarang')
+            ? ($startDate ?: 'Awal').' s/d '.($endDate ?: 'Sekarang')
             : 'Semua Tanggal';
 
         $summarySection = $this->buildExcelSection(
             "1. Ringkasan Keuangan ({$periodeLabel})",
             ['Keterangan', 'Jumlah Catatan', 'Nominal (Rp)'],
             [
-                ['Total Omset Penjualan', $penjualans->count() . ' transaksi', $omset],
-                ['Total Pengeluaran Kulakan', $pembelians->count() . ' catatan', $kulakan],
+                ['Total Omset Penjualan', $penjualans->count().' transaksi', $omset],
+                ['Total Pengeluaran Kulakan', $pembelians->count().' catatan', $kulakan],
                 ['Perkiraan Keuntungan Bersih', 'Omset - Kulakan', $profit],
             ]
         );
@@ -818,6 +846,7 @@ class PosController extends Controller
             ['Kode Transaksi', 'Waktu', 'Kasir', 'Metode Pembayaran', 'Daftar Barang', 'Total Tagihan (Rp)', 'Uang Bayar (Rp)', 'Kembalian (Rp)'],
             $penjualans->map(function ($r) {
                 $itemsText = collect($r->items ?? [])->map(fn ($i) => "{$i['nama']} ({$i['qty']} x {$i['satuan']})")->implode(', ');
+
                 return [$r->kode_transaksi, $r->waktu, $r->kasir, $r->metode_pembayaran ?? 'Cash', $itemsText, $r->total, $r->bayar, $r->kembali];
             })->all()
         );
@@ -840,11 +869,11 @@ class PosController extends Controller
         );
 
         $html = '<html><head><meta charset="UTF-8"></head><body>'
-            . '<h2>Laporan Lengkap Toko Moro Jodho (' . e($periodeLabel) . ')</h2>'
-            . $summarySection . '<br>'
-            . $penjualanSection . '<br>'
-            . $kulakanSection
-            . '</body></html>';
+            .'<h2>Laporan Lengkap Toko Moro Jodho ('.e($periodeLabel).')</h2>'
+            .$summarySection.'<br>'
+            .$penjualanSection.'<br>'
+            .$kulakanSection
+            .'</body></html>';
 
         $dateSuffix = now('Asia/Jakarta')->format('Y-m-d');
         $filename = "laporan-moro-jodho-{$dateSuffix}.xls";
@@ -860,9 +889,10 @@ class PosController extends Controller
     private function buildExcelSection(string $title, array $headers, array $rows): string
     {
         $escapedTitle = e($title);
-        $th = collect($headers)->map(fn ($h) => '<th style="background:#1a1a1a;color:#c6a052;font-weight:bold;border:1px solid #333;padding:6px;">' . e($h) . '</th>')->implode('');
+        $th = collect($headers)->map(fn ($h) => '<th style="background:#1a1a1a;color:#c6a052;font-weight:bold;border:1px solid #333;padding:6px;">'.e($h).'</th>')->implode('');
         $tr = collect($rows)->map(function ($row) {
-            $tds = collect($row)->map(fn ($cell) => '<td style="border:1px solid #ccc;padding:5px;">' . e((string) $cell) . '</td>')->implode('');
+            $tds = collect($row)->map(fn ($cell) => '<td style="border:1px solid #ccc;padding:5px;">'.e((string) $cell).'</td>')->implode('');
+
             return "<tr>{$tds}</tr>";
         })->implode('');
 

@@ -52,7 +52,32 @@ class PosTest extends TestCase
         $absen = Absensi::where('karyawan', 'Kasir Budi')->first();
         $this->assertNotNull($absen);
         $this->assertEquals('Hadir', $absen->status);
+        $this->assertEquals('masuk', $absen->tipe);
+        $this->assertNotEmpty($absen->waktu);
+        $this->assertNotNull($absen->tanggal_kerja);
         $this->assertEquals(10, $absen->akurasi);
+    }
+
+    public function test_kasir_can_submit_manual_absensi_without_qr(): void
+    {
+        $this->seed();
+
+        $this->postJson('/pos-api/login', [
+            'username' => 'Kasir Siti',
+            'password' => 'MJ-KASIR-2026',
+            'role' => 'kasir',
+        ])->assertStatus(200);
+
+        $this->postJson('/pos-api/absensi', [
+            'shift' => 'Full Day / Lembur (09:00 - 21:00)',
+            'status' => 'Hadir',
+            'catatan' => 'Lembur sampai malam',
+            'latitude' => -7.0051453,
+            'longitude' => 110.4381254,
+            'akurasi' => 12,
+        ])->assertStatus(201)
+            ->assertJsonPath('absensi.status', 'Hadir')
+            ->assertJsonPath('absensi.is_lembur', true);
     }
 
     public function test_qris_custom_eceran_and_out_of_stock_detection(): void

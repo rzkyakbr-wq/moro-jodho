@@ -541,7 +541,7 @@
         <button type="submit" class="btn-add-cart" style="margin-top: 10px; width: 100%;">Masuk Sekarang</button>
       </form>
       <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 15px; text-align: center;">
-        Saat berhasil masuk, kehadiran Anda otomatis tercatat.
+        Tidak perlu scan QR. Saat berhasil login, kehadiran (<b>Hadir / Masuk</b>) otomatis tercatat secara real-time.
       </p>
     </div>
 
@@ -779,6 +779,9 @@
       <!-- TAB 3: ABSENSI JAM KERJA KASIR + PETA LOKASI -->
       <div id="kasir-tab-absensi" class="card hidden">
         <h2><i class="fa-solid fa-clipboard-user"></i> Absensi Kehadiran &amp; Lokasi Kasir</h2>
+        <div style="background:#18241d; border:1px solid var(--success); border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:0.86rem; color:var(--success);">
+          <i class="fa-solid fa-circle-check"></i> Kehadiran Anda (<b>Hadir / Masuk</b>) otomatis tercatat secara real-time saat login kasir tanpa perlu QR. Gunakan form di bawah hanya jika ingin mencatat shift/izin tambahan atau memperbarui lokasi.
+        </div>
         <form onsubmit="simpanAbsensi(event)" style="margin-bottom: 24px;">
           <div style="display: flex; gap: 12px; flex-wrap: wrap;">
             <select id="absen-shift" required style="flex: 1;">
@@ -1149,6 +1152,7 @@
       document.getElementById('section-customer').classList.add('hidden');
       document.getElementById('section-kasir').classList.add('hidden');
       document.getElementById('section-login').classList.remove('hidden');
+      ambilLokasiPeta();
     }
 
     async function handleLogin(e) {

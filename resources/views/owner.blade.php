@@ -1319,7 +1319,10 @@
             <td><b>${formatRupiah(t.total)}</b></td>
             <td>${formatRupiah(t.bayar)}</td>
             <td>${formatRupiah(t.kembali)}</td>
-            <td><button class="btn-edit" onclick="openEditPenjualanModal(${t.id})"><i class="fa-solid fa-pen"></i> Edit</button></td>
+            <td style="white-space: nowrap;">
+              <button class="btn-edit" onclick="openEditPenjualanModal(${t.id})"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button class="btn-del" onclick="hapusPenjualan(${t.id}, '${String(t.kode_transaksi || '').replace(/'/g, "\\'")}')"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
           </tr>
         `;
       }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada data penjualan pada rentang tanggal ini.</td></tr>';
@@ -1365,7 +1368,10 @@
             <td>${a.status}</td>
             <td>${locHtml}</td>
             <td>${a.catatan || '-'}</td>
-            <td><button class="btn-edit" onclick="openEditAbsensiModal(${a.id})"><i class="fa-solid fa-pen"></i> Edit</button></td>
+            <td style="white-space: nowrap;">
+              <button class="btn-edit" onclick="openEditAbsensiModal(${a.id})"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button class="btn-del" onclick="hapusAbsensi(${a.id}, '${a.karyawan.replace(/'/g, "\\'")}')"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
           </tr>
         `;
       }).join('') || '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada data jadwal/absensi pada rentang tanggal ini.</td></tr>';
@@ -1727,6 +1733,28 @@
         });
         closeEditAbsensiModal();
         alert('Data absensi berhasil diperbarui!');
+        await loadOwnerData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function hapusPenjualan(id, kode) {
+      if (!confirm(`Yakin ingin menghapus riwayat penjualan "${kode}"? Stok barang akan dikembalikan.`)) return;
+      try {
+        const res = await apiJson(`/pos-api/penjualan/${id}`, { method: 'DELETE' });
+        alert(res.message);
+        await loadOwnerData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function hapusAbsensi(id, nama) {
+      if (!confirm(`Yakin ingin menghapus data absensi "${nama}"?`)) return;
+      try {
+        const res = await apiJson(`/pos-api/absensi/${id}`, { method: 'DELETE' });
+        alert(res.message);
         await loadOwnerData();
       } catch (err) {
         alert(err.message);

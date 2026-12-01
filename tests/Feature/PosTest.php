@@ -192,12 +192,14 @@ class PosTest extends TestCase
 
         $this->assertEquals(7, $produk->fresh()->stok);
 
-        // Kasir cannot edit absensi
+        // Kasir cannot edit or delete absensi, and cannot delete penjualan
         $this->postJson("/pos-api/absensi/{$absen->id}", [
             'karyawan' => 'Kasir Andi',
             'shift' => 'Shift 1 (09:00 - 12:00)',
             'status' => 'Izin',
         ])->assertStatus(403);
+        $this->deleteJson("/pos-api/absensi/{$absen->id}")->assertStatus(403);
+        $this->deleteJson("/pos-api/penjualan/{$penjualanId}")->assertStatus(403);
 
         // Owner edits absensi status to Izin
         $this->postJson('/pos-api/login', [
@@ -214,5 +216,13 @@ class PosTest extends TestCase
         ])->assertStatus(200)
             ->assertJsonPath('absensi.status', 'Izin')
             ->assertJsonPath('absensi.is_lembur', true);
+
+        // Owner deletes penjualan (restores stock back to 10) and deletes absensi
+        $this->deleteJson("/pos-api/penjualan/{$penjualanId}")->assertStatus(200);
+        $this->assertEquals(10, $produk->fresh()->stok);
+        $this->assertNull(Penjualan::find($penjualanId));
+
+        $this->deleteJson("/pos-api/absensi/{$absen->id}")->assertStatus(200);
+        $this->assertNull(Absensi::find($absen->id));
     }
 }

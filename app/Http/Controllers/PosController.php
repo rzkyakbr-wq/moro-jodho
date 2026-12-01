@@ -656,6 +656,33 @@ class PosController extends Controller
         ]);
     }
 
+    public function deletePenjualan(Request $request, int $id): JsonResponse
+    {
+        $user = $request->session()->get('pos_user');
+        if (! $user || $user['role'] !== 'owner') {
+            return response()->json(['message' => 'Akses ditolak. Khusus Pemilik Toko.'], 403);
+        }
+
+        $penjualan = Penjualan::findOrFail($id);
+
+        DB::transaction(function () use ($penjualan) {
+            foreach ($penjualan->items ?? [] as $item) {
+                $stokKeluar = (int) ($item['stok_keluar'] ?? 0);
+                if ($stokKeluar > 0 && ! empty($item['id'])) {
+                    $produk = Produk::lockForUpdate()->find($item['id']);
+                    if ($produk) {
+                        $produk->increment('stok', $stokKeluar);
+                    }
+                }
+            }
+            $penjualan->delete();
+        });
+
+        return response()->json([
+            'message' => 'Riwayat penjualan berhasil dihapus & stok dikembalikan!',
+        ]);
+    }
+
     public function addAbsensi(Request $request): JsonResponse
     {
         $user = $request->session()->get('pos_user');
@@ -725,6 +752,21 @@ class PosController extends Controller
         return response()->json([
             'message' => 'Data absensi berhasil diperbarui!',
             'absensi' => $absensi,
+        ]);
+    }
+
+    public function deleteAbsensi(Request $request, int $id): JsonResponse
+    {
+        $user = $request->session()->get('pos_user');
+        if (! $user || $user['role'] !== 'owner') {
+            return response()->json(['message' => 'Akses ditolak. Khusus Pemilik Toko.'], 403);
+        }
+
+        $absensi = Absensi::findOrFail($id);
+        $absensi->delete();
+
+        return response()->json([
+            'message' => 'Data absensi berhasil dihapus!',
         ]);
     }
 

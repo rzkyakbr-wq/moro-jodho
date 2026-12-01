@@ -28,8 +28,10 @@ Route::prefix('pos-api')->group(function () {
     Route::delete('/produk/{id}', [PosController::class, 'deleteProduk']);
     Route::post('/penjualan', [PosController::class, 'addPenjualan']);
     Route::post('/penjualan/{id}', [PosController::class, 'updatePenjualan']);
+    Route::delete('/penjualan/{id}', [PosController::class, 'deletePenjualan']);
     Route::post('/absensi', [PosController::class, 'addAbsensi']);
     Route::post('/absensi/{id}', [PosController::class, 'updateAbsensi']);
+    Route::delete('/absensi/{id}', [PosController::class, 'deleteAbsensi']);
     Route::post('/absen-qr', [PosController::class, 'submitAbsenQr']);
     Route::post('/qr/regenerate', [PosController::class, 'regenerateQr']);
 });

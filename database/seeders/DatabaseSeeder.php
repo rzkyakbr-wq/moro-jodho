@@ -124,7 +124,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Cengkeh Rajang Aromatik Super',
-                'kategori' => 'dll',
+                'kategori' => 'cengkeh',
                 'satuan' => 'gram',
                 'stok' => 300,
                 'harga_beli' => 300,

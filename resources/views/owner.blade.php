@@ -429,37 +429,42 @@
       </div>
 
       <!-- SARING TANGGAL & UNDUH LAPORAN PILIHAN -->
-      <div class="date-filter-box">
-        <div class="date-inputs">
-          <div>
-            <label>Dari Tanggal (Laporan)</label>
-            <input type="date" id="filter-start-date" onchange="applyDateFilter(true)">
-          </div>
-          <div>
-            <label>Sampai Tanggal (Laporan)</label>
-            <input type="date" id="filter-end-date" onchange="applyDateFilter(true)">
-          </div>
-          <div style="min-width: auto; flex: 0; display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn-secondary" onclick="setQuickDateRange('today')">Hari Ini</button>
-            <button type="button" class="btn-secondary" onclick="setQuickDateRange('7days')">7 Hari</button>
-            <button type="button" class="btn-secondary" onclick="setQuickDateRange('month')">Bulan Ini</button>
-            <button type="button" class="btn-secondary" onclick="resetDateFilter()">Semua</button>
-          </div>
+      <div class="date-filter-box" style="flex-direction:column; align-items:stretch; gap:14px;">
+        <div style="border-bottom:1px solid var(--card-border); padding-bottom:10px; display:flex; align-items:center; gap:8px; color:var(--primary-accent); font-weight:700; font-size:0.98rem;">
+          <i class="fa-solid fa-file-export"></i> Filter Periode &amp; Unduh File Laporan
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
-          <div>
-            <label style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Pilih Jenis Laporan Unduhan</label>
-            <select id="export-section-select" onchange="updateExportHref()" style="margin-bottom:0; min-width:210px;">
-              <option value="all">Semua Laporan Lengkap</option>
-              <option value="penjualan">Laporan Penjualan &amp; Ringkasan</option>
-              <option value="kulakan">Laporan Riwayat Kulakan</option>
-              <option value="absensi">Laporan Jadwal &amp; Absensi</option>
-              <option value="keuangan">Ringkasan Keuangan Saja</option>
-            </select>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;">
+          <div class="date-inputs" style="align-items:flex-end;">
+            <div>
+              <label>Dari Tanggal (Laporan)</label>
+              <input type="date" id="filter-start-date" onchange="applyDateFilter(true)">
+            </div>
+            <div>
+              <label>Sampai Tanggal (Laporan)</label>
+              <input type="date" id="filter-end-date" onchange="applyDateFilter(true)">
+            </div>
+            <div style="flex:0 0 auto; max-width:none; min-width:auto; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="setQuickDateRange('today')">Hari Ini</button>
+              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="setQuickDateRange('7days')">7 Hari</button>
+              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="setQuickDateRange('month')">Bulan Ini</button>
+              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="resetDateFilter()">Semua</button>
+            </div>
           </div>
-          <a id="btn-export-excel" href="{{ route('owner.export') }}" class="btn-excel">
-            <i class="fa-solid fa-file-excel"></i> Unduh Laporan (.xls)
-          </a>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+            <div>
+              <label style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Pilih Jenis Laporan Unduhan</label>
+              <select id="export-section-select" onchange="updateExportHref()" style="margin-bottom:0; min-width:210px;">
+                <option value="all">Semua Laporan Lengkap</option>
+                <option value="penjualan">Laporan Penjualan &amp; Ringkasan</option>
+                <option value="kulakan">Laporan Riwayat Kulakan</option>
+                <option value="absensi">Laporan Jadwal &amp; Absensi</option>
+                <option value="keuangan">Ringkasan Keuangan Saja</option>
+              </select>
+            </div>
+            <a id="btn-export-excel" href="{{ route('owner.export') }}" class="btn-excel" style="white-space:nowrap;">
+              <i class="fa-solid fa-file-excel"></i> Unduh File Laporan
+            </a>
+          </div>
         </div>
       </div>
 
@@ -491,6 +496,7 @@
                   <option value="alat linting">Alat Linting</option>
                   <option value="filter">Filter</option>
                   <option value="papir">Papir</option>
+                  <option value="cengkeh">Cengkeh</option>
                   <option value="aksesoris">Aksesoris</option>
                   <option value="dll">Dll</option>
                 </select>
@@ -809,6 +815,7 @@
               <option value="alat linting">Alat Linting</option>
               <option value="filter">Filter</option>
               <option value="papir">Papir</option>
+              <option value="cengkeh">Cengkeh</option>
               <option value="aksesoris">Aksesoris</option>
               <option value="dll">Dll</option>
             </select>
@@ -877,7 +884,6 @@
       'racik': 'tembakau racik rokok',
       'alat': 'alat linting',
       'filter rokok': 'filter',
-      'cengkeh': 'dll',
     };
     const OWNER_ITEMS_PER_PAGE = 9;
     let ownerProdPage = 1;

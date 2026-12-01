@@ -24,6 +24,7 @@ class PosTest extends TestCase
         $response->assertSee('Alat Linting');
         $response->assertSee('Filter');
         $response->assertSee('Papir');
+        $response->assertSee('Cengkeh');
         $response->assertSee('Aksesoris');
         $response->assertSee('Dll');
         $response->assertSee('Riwayat Penjualan Hari Ini');
@@ -47,10 +48,12 @@ class PosTest extends TestCase
             ->assertSee('Diagram Dari Tanggal')
             ->assertSee('Jadwal Dari Tanggal')
             ->assertSee('Pilih Jenis Laporan Unduhan')
+            ->assertSee('Unduh File Laporan')
             ->assertSee('Tembakau Original')
             ->assertSee('Tembakau Flavor')
             ->assertSee('Tembakau Racik Rokok')
             ->assertSee('Alat Linting')
+            ->assertSee('Cengkeh')
             ->assertSee('bungkus')
             ->assertDontSee('MoroJodho#2026!');
     }

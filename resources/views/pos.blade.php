@@ -587,6 +587,7 @@
               <button class="filter-btn" onclick="filterKategori('customer', 'alat linting', this)">Alat Linting</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'filter', this)">Filter</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'papir', this)">Papir</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'cengkeh', this)">Cengkeh</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'aksesoris', this)">Aksesoris</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'dll', this)">Dll</button>
             </div>
@@ -703,6 +704,7 @@
           <button class="filter-btn" onclick="filterKategori('kasir', 'alat linting', this)">Alat Linting</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'filter', this)">Filter</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'papir', this)">Papir</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'cengkeh', this)">Cengkeh</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'aksesoris', this)">Aksesoris</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'dll', this)">Dll</button>
         </div>
@@ -895,7 +897,6 @@
       'racik': 'tembakau racik rokok',
       'alat': 'alat linting',
       'filter rokok': 'filter',
-      'cengkeh': 'dll',
     };
     const ITEMS_PER_PAGE = 9;
 

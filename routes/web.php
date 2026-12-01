@@ -27,7 +27,9 @@ Route::prefix('pos-api')->group(function () {
     Route::post('/produk/{id}', [PosController::class, 'updateProduk']);
     Route::delete('/produk/{id}', [PosController::class, 'deleteProduk']);
     Route::post('/penjualan', [PosController::class, 'addPenjualan']);
+    Route::post('/penjualan/{id}', [PosController::class, 'updatePenjualan']);
     Route::post('/absensi', [PosController::class, 'addAbsensi']);
+    Route::post('/absensi/{id}', [PosController::class, 'updateAbsensi']);
     Route::post('/absen-qr', [PosController::class, 'submitAbsenQr']);
     Route::post('/qr/regenerate', [PosController::class, 'regenerateQr']);
 });

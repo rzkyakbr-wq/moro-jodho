@@ -573,6 +573,89 @@ class PosController extends Controller
         ], 201);
     }
 
+    public function updatePenjualan(Request $request, int $id): JsonResponse
+    {
+        $user = $request->session()->get('pos_user');
+        if (! $user || ! in_array($user['role'], ['kasir', 'owner'], true)) {
+            return response()->json(['message' => 'Silakan masuk terlebih dahulu.'], 403);
+        }
+
+        $penjualan = Penjualan::findOrFail($id);
+
+        $validated = $request->validate([
+            'kasir' => ['nullable', 'string', 'max:100'],
+            'metode_pembayaran' => ['required', 'in:Cash,QRIS'],
+            'bayar' => ['required', 'integer', 'min:0'],
+            'waktu' => ['nullable', 'string', 'max:100'],
+            'items' => ['nullable', 'array', 'min:1'],
+            'items.*.qty' => ['required_with:items', 'integer', 'min:1'],
+            'items.*.harga_jual' => ['required_with:items', 'integer', 'min:0'],
+        ]);
+
+        $updated = DB::transaction(function () use ($penjualan, $validated, $user) {
+            $items = $penjualan->items ?? [];
+
+            if (! empty($validated['items']) && count($validated['items']) === count($items)) {
+                $newItems = [];
+                foreach ($items as $idx => $oldItem) {
+                    $newQty = (int) $validated['items'][$idx]['qty'];
+                    $newHarga = (int) $validated['items'][$idx]['harga_jual'];
+                    $oldQty = max(1, (int) ($oldItem['qty'] ?? 1));
+                    $oldStokKeluar = (int) ($oldItem['stok_keluar'] ?? 0);
+
+                    if ($oldStokKeluar > 0 && $newQty !== $oldQty && ! empty($oldItem['id'])) {
+                        $unitStok = (int) round($oldStokKeluar / $oldQty);
+                        $newStokKeluar = $unitStok * $newQty;
+                        $delta = $newStokKeluar - $oldStokKeluar;
+                        $produk = Produk::lockForUpdate()->find($oldItem['id']);
+                        if ($produk) {
+                            if ($delta > 0 && $produk->stok < $delta) {
+                                abort(422, "Stok {$produk->nama} tidak mencukupi untuk penambahan jumlah.");
+                            }
+                            $produk->stok -= $delta;
+                            $produk->save();
+                        }
+                        $oldItem['stok_keluar'] = $newStokKeluar;
+                    }
+
+                    $oldItem['qty'] = $newQty;
+                    $oldItem['harga_jual'] = $newHarga;
+                    $newItems[] = $oldItem;
+                }
+                $items = $newItems;
+            }
+
+            $total = collect($items)->sum(fn ($i) => (int) ($i['harga_jual'] ?? 0) * (int) ($i['qty'] ?? 1));
+            $metode = $validated['metode_pembayaran'];
+            $bayar = $metode === 'QRIS' ? $total : (int) $validated['bayar'];
+
+            if ($bayar < $total) {
+                abort(422, 'Uang Tunai Kurang dari Total Tagihan!');
+            }
+
+            if ($user['role'] === 'owner' && ! empty($validated['kasir'])) {
+                $penjualan->kasir = trim($validated['kasir']);
+            }
+            if ($user['role'] === 'owner' && ! empty($validated['waktu'])) {
+                $penjualan->waktu = trim($validated['waktu']);
+            }
+
+            $penjualan->items = $items;
+            $penjualan->total = $total;
+            $penjualan->bayar = $bayar;
+            $penjualan->kembali = $bayar - $total;
+            $penjualan->metode_pembayaran = $metode;
+            $penjualan->save();
+
+            return $penjualan;
+        });
+
+        return response()->json([
+            'message' => 'Riwayat penjualan berhasil diperbarui!',
+            'penjualan' => $updated,
+        ]);
+    }
+
     public function addAbsensi(Request $request): JsonResponse
     {
         $user = $request->session()->get('pos_user');
@@ -610,6 +693,39 @@ class PosController extends Controller
             'message' => 'Absensi berhasil dicatat secara real-time!',
             'absensi' => $absensi,
         ], 201);
+    }
+
+    public function updateAbsensi(Request $request, int $id): JsonResponse
+    {
+        $user = $request->session()->get('pos_user');
+        if (! $user || $user['role'] !== 'owner') {
+            return response()->json(['message' => 'Akses ditolak. Khusus Pemilik Toko.'], 403);
+        }
+
+        $absensi = Absensi::findOrFail($id);
+
+        $validated = $request->validate([
+            'karyawan' => ['required', 'string', 'max:100'],
+            'shift' => ['required', 'string', 'max:100'],
+            'status' => ['required', 'in:Hadir,Izin,Sakit'],
+            'waktu' => ['nullable', 'string', 'max:100'],
+            'catatan' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $absensi->karyawan = trim($validated['karyawan']);
+        $absensi->shift = trim($validated['shift']);
+        $absensi->status = $validated['status'];
+        if (! empty($validated['waktu'])) {
+            $absensi->waktu = trim($validated['waktu']);
+        }
+        $absensi->catatan = $validated['catatan'] ?? '-';
+        $absensi->is_lembur = str_contains(strtolower($absensi->shift), 'lembur');
+        $absensi->save();
+
+        return response()->json([
+            'message' => 'Data absensi berhasil diperbarui!',
+            'absensi' => $absensi,
+        ]);
     }
 
     public function absenQrPage(Request $request): View

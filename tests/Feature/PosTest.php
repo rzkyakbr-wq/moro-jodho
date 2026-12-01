@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Absensi;
+use App\Models\Penjualan;
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -149,5 +150,69 @@ class PosTest extends TestCase
         $exportRes->assertStatus(200)
             ->assertSee('Laporan Moro Jodho Tobacco')
             ->assertSee('Laporan Jadwal &amp; Absensi Kasir', false);
+    }
+
+    public function test_owner_can_edit_absensi_and_kasir_or_owner_can_edit_penjualan(): void
+    {
+        $this->seed();
+
+        $this->postJson('/pos-api/login', [
+            'username' => 'Kasir Andi',
+            'password' => 'MJ-KASIR-2026',
+            'role' => 'kasir',
+        ])->assertStatus(200);
+
+        $absen = Absensi::where('karyawan', 'Kasir Andi')->firstOrFail();
+
+        $produk = Produk::create([
+            'nama' => 'Papir Test Edit',
+            'kategori' => 'papir',
+            'satuan' => 'pack',
+            'stok' => 10,
+            'harga_beli' => 2000,
+            'harga_jual' => 5000,
+        ]);
+
+        $trx = $this->postJson('/pos-api/penjualan', [
+            'items' => [['id' => $produk->id, 'qty' => 2, 'takaran' => 'satuan']],
+            'metode_pembayaran' => 'Cash',
+            'bayar' => 15000,
+        ])->assertStatus(201);
+
+        $penjualanId = Penjualan::latest()->firstOrFail()->id;
+
+        // Kasir edits penjualan (change qty 2 -> 3 and metode Cash -> QRIS)
+        $this->postJson("/pos-api/penjualan/{$penjualanId}", [
+            'metode_pembayaran' => 'QRIS',
+            'bayar' => 0,
+            'items' => [['qty' => 3, 'harga_jual' => 5000]],
+        ])->assertStatus(200)
+            ->assertJsonPath('penjualan.total', 15000)
+            ->assertJsonPath('penjualan.metode_pembayaran', 'QRIS');
+
+        $this->assertEquals(7, $produk->fresh()->stok);
+
+        // Kasir cannot edit absensi
+        $this->postJson("/pos-api/absensi/{$absen->id}", [
+            'karyawan' => 'Kasir Andi',
+            'shift' => 'Shift 1 (09:00 - 12:00)',
+            'status' => 'Izin',
+        ])->assertStatus(403);
+
+        // Owner edits absensi status to Izin
+        $this->postJson('/pos-api/login', [
+            'username' => 'morojodho.owner@gmail.com',
+            'password' => 'MoroJodho#2026!',
+            'role' => 'owner',
+        ])->assertStatus(200);
+
+        $this->postJson("/pos-api/absensi/{$absen->id}", [
+            'karyawan' => 'Kasir Andi',
+            'shift' => 'Full Day / Lembur (09:00 - 21:00)',
+            'status' => 'Izin',
+            'catatan' => 'Diubah owner',
+        ])->assertStatus(200)
+            ->assertJsonPath('absensi.status', 'Izin')
+            ->assertJsonPath('absensi.is_lembur', true);
     }
 }

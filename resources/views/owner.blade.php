@@ -606,6 +606,7 @@
                 <th>Total Tagihan</th>
                 <th>Uang Bayar</th>
                 <th>Kembalian</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="table-owner-penjualan"></tbody>
@@ -648,6 +649,7 @@
                 <th>Status</th>
                 <th>Lokasi &amp; Peta</th>
                 <th>Catatan</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="table-owner-absensi"></tbody>
@@ -859,6 +861,75 @@
         </div>
 
         <button type="submit" class="btn-add-cart">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PENJUALAN (OWNER) -->
+  <div id="modal-edit-penjualan" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Riwayat Penjualan</h3>
+        <button class="modal-close" onclick="closeEditPenjualanModal()">&times;</button>
+      </div>
+      <form onsubmit="submitEditPenjualan(event)">
+        <input type="hidden" id="edit-trx-id">
+        <p id="edit-trx-kode" style="font-weight:700; color:#fff; margin-bottom:12px;"></p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:160px;">
+            <label class="field-label">Nama Kasir</label>
+            <input type="text" id="edit-trx-kasir" required>
+          </div>
+          <div style="flex:1; min-width:160px;">
+            <label class="field-label">Waktu Transaksi</label>
+            <input type="text" id="edit-trx-waktu" required>
+          </div>
+        </div>
+        <label class="field-label">Metode Pembayaran</label>
+        <select id="edit-trx-metode" onchange="toggleEditTrxBayar()">
+          <option value="Cash">Cash</option>
+          <option value="QRIS">QRIS</option>
+        </select>
+        <label class="field-label">Rincian Barang (Jumlah &amp; Harga Satuan)</label>
+        <div id="edit-trx-items" style="margin-bottom:12px;"></div>
+        <p style="font-weight:bold; margin-bottom:10px;">Total Tagihan: <span id="edit-trx-total" style="color:var(--primary-accent);">Rp 0</span></p>
+        <div id="edit-trx-bayar-wrap">
+          <label class="field-label">Uang Bayar (Rp)</label>
+          <input type="text" inputmode="numeric" id="edit-trx-bayar" oninput="formatRibuanInput(this)">
+        </div>
+        <button type="submit" class="btn-add-cart">Simpan Perubahan Penjualan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT ABSENSI (OWNER) -->
+  <div id="modal-edit-absensi" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-clock"></i> Edit Data Absensi Kasir</h3>
+        <button class="modal-close" onclick="closeEditAbsensiModal()">&times;</button>
+      </div>
+      <form onsubmit="submitEditAbsensi(event)">
+        <input type="hidden" id="edit-absen-id">
+        <label class="field-label">Nama Kasir</label>
+        <input type="text" id="edit-absen-karyawan" required>
+        <label class="field-label">Jam Kerja / Shift</label>
+        <select id="edit-absen-shift" required>
+          <option value="Shift 1 (09:00 - 12:00)">Shift 1 (09:00 - 12:00)</option>
+          <option value="Shift 2 (12:00 - 21:00)">Shift 2 (12:00 - 21:00)</option>
+          <option value="Full Day / Lembur (09:00 - 21:00)">Full Day / Lembur (09:00 - 21:00)</option>
+        </select>
+        <label class="field-label">Status Absensi</label>
+        <select id="edit-absen-status" required>
+          <option value="Hadir">Hadir</option>
+          <option value="Izin">Izin</option>
+          <option value="Sakit">Sakit</option>
+        </select>
+        <label class="field-label">Waktu Absensi</label>
+        <input type="text" id="edit-absen-waktu" required>
+        <label class="field-label">Catatan</label>
+        <input type="text" id="edit-absen-catatan" placeholder="Catatan absensi...">
+        <button type="submit" class="btn-add-cart">Simpan Perubahan Absensi</button>
       </form>
     </div>
   </div>
@@ -1248,9 +1319,10 @@
             <td><b>${formatRupiah(t.total)}</b></td>
             <td>${formatRupiah(t.bayar)}</td>
             <td>${formatRupiah(t.kembali)}</td>
+            <td><button class="btn-edit" onclick="openEditPenjualanModal(${t.id})"><i class="fa-solid fa-pen"></i> Edit</button></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Belum ada data penjualan pada rentang tanggal ini.</td></tr>';
+      }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada data penjualan pada rentang tanggal ini.</td></tr>';
 
       document.getElementById('table-owner-kulakan').innerHTML = filtered.pembelian.map(b => {
         const unitNote = b.produk && isTobacco(b.produk.kategori) ? ' / ons' : '';
@@ -1293,9 +1365,10 @@
             <td>${a.status}</td>
             <td>${locHtml}</td>
             <td>${a.catatan || '-'}</td>
+            <td><button class="btn-edit" onclick="openEditAbsensiModal(${a.id})"><i class="fa-solid fa-pen"></i> Edit</button></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Belum ada data jadwal/absensi pada rentang tanggal ini.</td></tr>';
+      }).join('') || '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada data jadwal/absensi pada rentang tanggal ini.</td></tr>';
     }
 
     function resetAbsensiFilter() {
@@ -1537,6 +1610,124 @@
         });
         document.getElementById('setting-owner-password').value = '';
         alert(res.message);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function openEditPenjualanModal(id) {
+      const t = db.penjualan.find(item => item.id == id);
+      if (!t) return;
+      document.getElementById('edit-trx-id').value = t.id;
+      document.getElementById('edit-trx-kode').innerText = `Nota: ${t.kode_transaksi}`;
+      document.getElementById('edit-trx-kasir').value = t.kasir || '';
+      document.getElementById('edit-trx-waktu').value = t.waktu || '';
+      document.getElementById('edit-trx-metode').value = t.metode_pembayaran || 'Cash';
+      document.getElementById('edit-trx-bayar').value = formatAngka(t.bayar || 0);
+
+      const itemsHtml = (t.items || []).map((item, idx) => `
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; background:#202020; padding:8px; border-radius:8px; border:1px solid var(--card-border);">
+          <div style="flex:2; font-size:0.85rem;"><b>${item.nama}</b><br><small style="color:var(--text-muted);">${item.satuan}</small></div>
+          <div style="flex:1;"><small style="color:var(--text-muted);">Qty</small><input type="number" class="edit-trx-qty" data-idx="${idx}" min="1" value="${item.qty}" oninput="recalcEditTrxTotal()" style="margin-bottom:0;"></div>
+          <div style="flex:1.4;"><small style="color:var(--text-muted);">Harga (Rp)</small><input type="text" inputmode="numeric" class="edit-trx-harga" data-idx="${idx}" value="${formatAngka(item.harga_jual)}" oninput="formatRibuanInput(this); recalcEditTrxTotal();" style="margin-bottom:0;"></div>
+        </div>
+      `).join('');
+      document.getElementById('edit-trx-items').innerHTML = itemsHtml;
+      recalcEditTrxTotal();
+      toggleEditTrxBayar();
+      document.getElementById('modal-edit-penjualan').classList.remove('hidden');
+    }
+
+    function closeEditPenjualanModal() {
+      document.getElementById('modal-edit-penjualan').classList.add('hidden');
+    }
+
+    function toggleEditTrxBayar() {
+      const m = document.getElementById('edit-trx-metode').value;
+      document.getElementById('edit-trx-bayar-wrap').classList.toggle('hidden', m === 'QRIS');
+    }
+
+    function recalcEditTrxTotal() {
+      const qtys = document.querySelectorAll('.edit-trx-qty');
+      const hargas = document.querySelectorAll('.edit-trx-harga');
+      let total = 0;
+      qtys.forEach((qEl, i) => {
+        total += (Number(qEl.value) || 0) * parseAngka(hargas[i].value);
+      });
+      document.getElementById('edit-trx-total').innerText = formatRupiah(total);
+      return total;
+    }
+
+    async function submitEditPenjualan(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-trx-id').value;
+      const metode = document.getElementById('edit-trx-metode').value;
+      const total = recalcEditTrxTotal();
+      const bayar = metode === 'QRIS' ? total : parseAngka(document.getElementById('edit-trx-bayar').value);
+      const qtys = document.querySelectorAll('.edit-trx-qty');
+      const hargas = document.querySelectorAll('.edit-trx-harga');
+      const items = Array.from(qtys).map((qEl, i) => ({
+        qty: Number(qEl.value) || 1,
+        harga_jual: parseAngka(hargas[i].value),
+      }));
+
+      try {
+        await apiJson(`/pos-api/penjualan/${id}`, {
+          method: 'POST',
+          body: JSON.stringify({
+            kasir: document.getElementById('edit-trx-kasir').value,
+            waktu: document.getElementById('edit-trx-waktu').value,
+            metode_pembayaran: metode,
+            bayar: bayar,
+            items: items,
+          }),
+        });
+        closeEditPenjualanModal();
+        alert('Riwayat penjualan berhasil diperbarui!');
+        await loadOwnerData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function openEditAbsensiModal(id) {
+      const a = db.absensi.find(item => item.id == id);
+      if (!a) return;
+      document.getElementById('edit-absen-id').value = a.id;
+      document.getElementById('edit-absen-karyawan').value = a.karyawan || '';
+      const shiftEl = document.getElementById('edit-absen-shift');
+      if (!Array.from(shiftEl.options).some(o => o.value === a.shift)) {
+        const opt = new Option(a.shift, a.shift);
+        shiftEl.add(opt);
+      }
+      shiftEl.value = a.shift;
+      document.getElementById('edit-absen-status').value = a.status || 'Hadir';
+      document.getElementById('edit-absen-waktu').value = a.waktu || '';
+      document.getElementById('edit-absen-catatan').value = a.catatan || '';
+      document.getElementById('modal-edit-absensi').classList.remove('hidden');
+    }
+
+    function closeEditAbsensiModal() {
+      document.getElementById('modal-edit-absensi').classList.add('hidden');
+    }
+
+    async function submitEditAbsensi(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-absen-id').value;
+      try {
+        await apiJson(`/pos-api/absensi/${id}`, {
+          method: 'POST',
+          body: JSON.stringify({
+            karyawan: document.getElementById('edit-absen-karyawan').value,
+            shift: document.getElementById('edit-absen-shift').value,
+            status: document.getElementById('edit-absen-status').value,
+            waktu: document.getElementById('edit-absen-waktu').value,
+            catatan: document.getElementById('edit-absen-catatan').value,
+          }),
+        });
+        closeEditAbsensiModal();
+        alert('Data absensi berhasil diperbarui!');
+        await loadOwnerData();
       } catch (err) {
         alert(err.message);
       }

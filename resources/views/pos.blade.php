@@ -860,6 +860,33 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT RIWAYAT PENJUALAN (KASIR) -->
+  <div id="modal-edit-kasir-penjualan" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:560px; max-height:90vh; overflow-y:auto;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Riwayat Penjualan</h3>
+        <button class="modal-close" onclick="closeEditKasirPenjualan()">&times;</button>
+      </div>
+      <form onsubmit="submitEditKasirPenjualan(event)">
+        <input type="hidden" id="kasir-edit-trx-id">
+        <p id="kasir-edit-trx-kode" style="font-weight:700; color:#fff; margin-bottom:12px;"></p>
+        <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:4px;">Metode Pembayaran</label>
+        <select id="kasir-edit-trx-metode" onchange="toggleKasirEditBayar()">
+          <option value="Cash">Cash</option>
+          <option value="QRIS">QRIS</option>
+        </select>
+        <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:4px;">Rincian Barang (Jumlah &amp; Harga)</label>
+        <div id="kasir-edit-trx-items" style="margin-bottom:12px;"></div>
+        <p style="font-weight:bold; margin-bottom:10px;">Total Tagihan: <span id="kasir-edit-trx-total" style="color:var(--primary-accent);">Rp 0</span></p>
+        <div id="kasir-edit-trx-bayar-wrap">
+          <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:4px;">Uang Bayar (Rp)</label>
+          <input type="text" inputmode="numeric" id="kasir-edit-trx-bayar" oninput="formatRibuanInput(this)">
+        </div>
+        <button type="submit" class="btn-add-cart" style="width:100%;">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
   <!-- TEMPLATE NOTA PRINT -->
   <div id="receipt-print">
     <div style="text-align: center; margin-bottom: 8px;">
@@ -1380,7 +1407,10 @@
             <td><b>${formatRupiah(t.total)}</b></td>
             <td>${formatRupiah(t.bayar)}</td>
             <td>${formatRupiah(t.kembali)}</td>
-            <td><button class="btn-sm" onclick="cetakStrukDariRiwayat(${idx})"><i class="fa-solid fa-print"></i> Cetak</button></td>
+            <td style="white-space:nowrap;">
+              <button class="btn-sm" onclick="cetakStrukDariRiwayat(${idx})"><i class="fa-solid fa-print"></i> Cetak</button>
+              <button class="btn-sm" style="background:var(--primary-accent); color:#000; font-weight:700; margin-left:4px;" onclick="openEditKasirPenjualan(${t.id})"><i class="fa-solid fa-pen"></i> Edit</button>
+            </td>
           </tr>
         `;
       }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada transaksi penjualan hari ini.</td></tr>';
@@ -1427,6 +1457,76 @@
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
+    }
+
+    function openEditKasirPenjualan(id) {
+      const t = db.penjualan.find(item => item.id == id);
+      if (!t) return;
+      document.getElementById('kasir-edit-trx-id').value = t.id;
+      document.getElementById('kasir-edit-trx-kode').innerText = `Nota: ${t.kode_transaksi}`;
+      document.getElementById('kasir-edit-trx-metode').value = t.metode_pembayaran || 'Cash';
+      document.getElementById('kasir-edit-trx-bayar').value = t.bayar ? Number(t.bayar).toLocaleString('id-ID') : '';
+
+      document.getElementById('kasir-edit-trx-items').innerHTML = (t.items || []).map((item, idx) => `
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; background:#202020; padding:8px; border-radius:8px; border:1px solid var(--card-border);">
+          <div style="flex:2; font-size:0.85rem;"><b>${item.nama}</b><br><small style="color:var(--text-muted);">${item.satuan}</small></div>
+          <div style="flex:1;"><small style="color:var(--text-muted);">Qty</small><input type="number" class="kasir-edit-qty" data-idx="${idx}" min="1" value="${item.qty}" oninput="recalcKasirEditTotal()" style="margin-bottom:0;"></div>
+          <div style="flex:1.4;"><small style="color:var(--text-muted);">Harga (Rp)</small><input type="text" inputmode="numeric" class="kasir-edit-harga" data-idx="${idx}" value="${Number(item.harga_jual).toLocaleString('id-ID')}" oninput="formatRibuanInput(this); recalcKasirEditTotal();" style="margin-bottom:0;"></div>
+        </div>
+      `).join('');
+      recalcKasirEditTotal();
+      toggleKasirEditBayar();
+      document.getElementById('modal-edit-kasir-penjualan').classList.remove('hidden');
+    }
+
+    function closeEditKasirPenjualan() {
+      document.getElementById('modal-edit-kasir-penjualan').classList.add('hidden');
+    }
+
+    function toggleKasirEditBayar() {
+      const m = document.getElementById('kasir-edit-trx-metode').value;
+      document.getElementById('kasir-edit-trx-bayar-wrap').classList.toggle('hidden', m === 'QRIS');
+    }
+
+    function recalcKasirEditTotal() {
+      const qtys = document.querySelectorAll('.kasir-edit-qty');
+      const hargas = document.querySelectorAll('.kasir-edit-harga');
+      let total = 0;
+      qtys.forEach((qEl, i) => {
+        total += (Number(qEl.value) || 0) * parseAngka(hargas[i].value);
+      });
+      document.getElementById('kasir-edit-trx-total').innerText = formatRupiah(total);
+      return total;
+    }
+
+    async function submitEditKasirPenjualan(e) {
+      e.preventDefault();
+      const id = document.getElementById('kasir-edit-trx-id').value;
+      const metode = document.getElementById('kasir-edit-trx-metode').value;
+      const total = recalcKasirEditTotal();
+      const bayar = metode === 'QRIS' ? total : parseAngka(document.getElementById('kasir-edit-trx-bayar').value);
+      const qtys = document.querySelectorAll('.kasir-edit-qty');
+      const hargas = document.querySelectorAll('.kasir-edit-harga');
+      const items = Array.from(qtys).map((qEl, i) => ({
+        qty: Number(qEl.value) || 1,
+        harga_jual: parseAngka(hargas[i].value),
+      }));
+
+      try {
+        await apiRequest(`/pos-api/penjualan/${id}`, {
+          method: 'POST',
+          body: JSON.stringify({
+            metode_pembayaran: metode,
+            bayar: bayar,
+            items: items,
+          }),
+        });
+        closeEditKasirPenjualan();
+        alert('Riwayat penjualan berhasil diperbarui!');
+        await loadData();
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
     function cetakStrukDariRiwayat(idx) {

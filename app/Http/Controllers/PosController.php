@@ -23,7 +23,14 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class PosController extends Controller
 {
-    private const TOBACCO_CATEGORIES = ['tembako olahan', 'original', 'racik'];
+    private const TOBACCO_CATEGORIES = [
+        'tembakau original',
+        'tembakau flavor',
+        'tembakau racik rokok',
+        'tembako olahan',
+        'original',
+        'racik',
+    ];
 
     public function index(Request $request): View
     {

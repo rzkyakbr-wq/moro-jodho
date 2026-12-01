@@ -581,14 +581,14 @@
             <span class="filter-label">1. Pilih Jenis Barang</span>
             <div class="filter-bar" id="customer-cat-bar">
               <button class="filter-btn active" onclick="filterKategori('customer', 'all', this)">Semua Produk</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'tembako olahan', this)">Tembako Olahan</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'original', this)">Original</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'racik', this)">Racik</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau original', this)">Tembakau Original</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau flavor', this)">Tembakau Flavor</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau racik rokok', this)">Tembakau Racik Rokok</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'alat linting', this)">Alat Linting</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'filter', this)">Filter</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'papir', this)">Papir</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'cengkeh', this)">Cengkeh</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'filter rokok', this)">Filter Rokok</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'aksesoris', this)">Aksesoris</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'alat', this)">Alat</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'dll', this)">Dll</button>
             </div>
 
             <span class="filter-label">2. Pilih Takaran Ons (Khusus Tembakau)</span>
@@ -697,14 +697,14 @@
         <span class="filter-label">1. Pilih Jenis Barang</span>
         <div class="filter-bar" id="kasir-cat-bar">
           <button class="filter-btn active" onclick="filterKategori('kasir', 'all', this)">Semua Produk</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'tembako olahan', this)">Tembako Olahan</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'original', this)">Original</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'racik', this)">Racik</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau original', this)">Tembakau Original</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau flavor', this)">Tembakau Flavor</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau racik rokok', this)">Tembakau Racik Rokok</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'alat linting', this)">Alat Linting</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'filter', this)">Filter</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'papir', this)">Papir</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'cengkeh', this)">Cengkeh</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'filter rokok', this)">Filter Rokok</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'aksesoris', this)">Aksesoris</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'alat', this)">Alat</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'dll', this)">Dll</button>
         </div>
 
         <span class="filter-label">2. Pilih Takaran / Beli Bebas (Khusus Tembakau)</span>
@@ -888,7 +888,15 @@
   <script>
     const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const DEFAULT_IMG = @json(asset('assets/logo-icon.jpg'));
-    const TOBACCO_CATS = ['tembako olahan', 'original', 'racik'];
+    const TOBACCO_CATS = ['tembakau original', 'tembakau flavor', 'tembakau racik rokok', 'tembako olahan', 'original', 'racik'];
+    const CAT_ALIAS = {
+      'original': 'tembakau original',
+      'tembako olahan': 'tembakau flavor',
+      'racik': 'tembakau racik rokok',
+      'alat': 'alat linting',
+      'filter rokok': 'filter',
+      'cengkeh': 'dll',
+    };
     const ITEMS_PER_PAGE = 9;
 
     let db = { produk: [], absensi: [], penjualan: [], pembelian: [] };
@@ -1011,7 +1019,8 @@
       const { cat, ons, q, page } = filters[scope];
 
       const filtered = db.produk.filter(p => {
-        if (cat !== 'all' && p.kategori.toLowerCase() !== cat.toLowerCase()) return false;
+        const normCat = CAT_ALIAS[p.kategori.toLowerCase()] || p.kategori.toLowerCase();
+        if (cat !== 'all' && normCat !== cat.toLowerCase()) return false;
         if (ons !== 'all' && !isTobacco(p.kategori)) return false;
         if (q && !p.nama.toLowerCase().includes(q) && !p.kategori.toLowerCase().includes(q)) return false;
         return true;
@@ -1335,27 +1344,24 @@
     function renderKasirLaporan() {
       const todayJkt = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
       const kasirName = currentUser ? currentUser.username : '';
-      const todaySales = db.penjualan.filter(t => {
-        const dStr = toJakartaDateString(t.created_at);
-        if (dStr !== todayJkt) return false;
-        if (kasirName && t.kasir !== kasirName) return false;
-        return true;
-      });
+      const todaySales = db.penjualan.filter(t => toJakartaDateString(t.created_at) === todayJkt);
+      const kasirSales = kasirName ? todaySales.filter(t => t.kasir === kasirName) : todaySales;
 
       const totalOmset = todaySales.reduce((acc, t) => acc + Number(t.total || 0), 0);
       const totalCash = todaySales.filter(t => (t.metode_pembayaran || 'Cash') === 'Cash').reduce((acc, t) => acc + Number(t.total || 0), 0);
       const totalQris = todaySales.filter(t => t.metode_pembayaran === 'QRIS').reduce((acc, t) => acc + Number(t.total || 0), 0);
+      const kasirOmset = kasirSales.reduce((acc, t) => acc + Number(t.total || 0), 0);
 
       document.getElementById('kasir-laporan-summary').innerHTML = `
-        <div style="flex:1; min-width:180px; background:#202020; border:1px solid var(--card-border); border-left:4px solid var(--primary-accent); border-radius:10px; padding:14px;">
-          <small style="color:var(--text-muted); display:block;">Kasir (${todayJkt})</small>
-          <b style="font-size:1.1rem; color:#fff;">${kasirName || '-'}</b>
-          <span style="display:block; font-size:0.8rem; color:var(--primary-accent);">${todaySales.length} transaksi hari ini</span>
-        </div>
-        <div style="flex:1; min-width:180px; background:#202020; border:1px solid var(--card-border); border-left:4px solid var(--success); border-radius:10px; padding:14px;">
-          <small style="color:var(--text-muted); display:block;">Total Penjualan Anda Hari Ini</small>
+        <div style="flex:1; min-width:210px; background:#202020; border:1px solid var(--card-border); border-left:4px solid var(--success); border-radius:10px; padding:14px;">
+          <small style="color:var(--text-muted); display:block;">Total Penjualan Hari Ini (${todayJkt} · Buka - Tutup)</small>
           <b style="font-size:1.25rem; color:var(--success);">${formatRupiah(totalOmset)}</b>
-          <span style="display:block; font-size:0.8rem; color:var(--text-muted);">Cash: ${formatRupiah(totalCash)} | QRIS: ${formatRupiah(totalQris)}</span>
+          <span style="display:block; font-size:0.8rem; color:var(--text-muted);">${todaySales.length} transaksi (lanjutan dari shift awal) · Cash: ${formatRupiah(totalCash)} | QRIS: ${formatRupiah(totalQris)}</span>
+        </div>
+        <div style="flex:1; min-width:180px; background:#202020; border:1px solid var(--card-border); border-left:4px solid var(--primary-accent); border-radius:10px; padding:14px;">
+          <small style="color:var(--text-muted); display:block;">Kasir Aktif: ${kasirName || '-'}</small>
+          <b style="font-size:1.1rem; color:#fff;">${formatRupiah(kasirOmset)}</b>
+          <span style="display:block; font-size:0.8rem; color:var(--primary-accent);">${kasirSales.length} transaksi oleh Anda</span>
         </div>
       `;
 
@@ -1376,7 +1382,7 @@
             <td><button class="btn-sm" onclick="cetakStrukDariRiwayat(${idx})"><i class="fa-solid fa-print"></i> Cetak</button></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada transaksi penjualan Anda hari ini.</td></tr>';
+      }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada transaksi penjualan hari ini.</td></tr>';
     }
 
     function renderKasirAbsensi() {

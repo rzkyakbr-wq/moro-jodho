@@ -18,8 +18,16 @@ class PosTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Moro Jodho Tobacco');
         $response->assertSee('Menyediakan tembakau racik, original, flavor, racik rokok, alat linting, dll.');
-        $response->assertSee('Filter Rokok');
+        $response->assertSee('Tembakau Original');
+        $response->assertSee('Tembakau Flavor');
+        $response->assertSee('Tembakau Racik Rokok');
+        $response->assertSee('Alat Linting');
+        $response->assertSee('Filter');
+        $response->assertSee('Papir');
+        $response->assertSee('Aksesoris');
+        $response->assertSee('Dll');
         $response->assertSee('Riwayat Penjualan Hari Ini');
+        $response->assertSee('Buka - Tutup');
         $response->assertSee('Sabang sampai Merauke');
         $response->assertSee('Tembakau Gayo');
         $response->assertSee('Tembakau Lembah Baliem');
@@ -39,7 +47,10 @@ class PosTest extends TestCase
             ->assertSee('Diagram Dari Tanggal')
             ->assertSee('Jadwal Dari Tanggal')
             ->assertSee('Pilih Jenis Laporan Unduhan')
-            ->assertSee('Filter Rokok')
+            ->assertSee('Tembakau Original')
+            ->assertSee('Tembakau Flavor')
+            ->assertSee('Tembakau Racik Rokok')
+            ->assertSee('Alat Linting')
             ->assertSee('bungkus')
             ->assertDontSee('MoroJodho#2026!');
     }

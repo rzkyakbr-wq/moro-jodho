@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
         $items = [
             [
                 'nama' => 'Tembakau Mole Madu Premium',
-                'kategori' => 'tembako olahan',
+                'kategori' => 'tembakau flavor',
                 'satuan' => 'gram',
                 'stok' => 1000,
                 'harga_beli' => 45000,
@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Tembakau Mole Vanilla Gold',
-                'kategori' => 'tembako olahan',
+                'kategori' => 'tembakau flavor',
                 'satuan' => 'gram',
                 'stok' => 800,
                 'harga_beli' => 50000,
@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Virginia Flue-Cured Original',
-                'kategori' => 'original',
+                'kategori' => 'tembakau original',
                 'satuan' => 'gram',
                 'stok' => 1200,
                 'harga_beli' => 40000,
@@ -74,7 +74,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Temanggung Srinthil Asli',
-                'kategori' => 'original',
+                'kategori' => 'tembakau original',
                 'satuan' => 'gram',
                 'stok' => 600,
                 'harga_beli' => 65000,
@@ -84,7 +84,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Racikan Kretek Halus Moro Jodho',
-                'kategori' => 'racik',
+                'kategori' => 'tembakau racik rokok',
                 'satuan' => 'gram',
                 'stok' => 900,
                 'harga_beli' => 55000,
@@ -94,7 +94,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Racikan Mild Nusantara',
-                'kategori' => 'racik',
+                'kategori' => 'tembakau racik rokok',
                 'satuan' => 'gram',
                 'stok' => 700,
                 'harga_beli' => 50000,
@@ -124,7 +124,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Cengkeh Rajang Aromatik Super',
-                'kategori' => 'cengkeh',
+                'kategori' => 'dll',
                 'satuan' => 'gram',
                 'stok' => 300,
                 'harga_beli' => 300,
@@ -134,7 +134,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Filter Busa Regular (Isi 100)',
-                'kategori' => 'filter rokok',
+                'kategori' => 'filter',
                 'satuan' => 'bungkus',
                 'stok' => 80,
                 'harga_beli' => 6000,
@@ -154,7 +154,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Alat Linting Kayu Manual',
-                'kategori' => 'alat',
+                'kategori' => 'alat linting',
                 'satuan' => 'pics',
                 'stok' => 35,
                 'harga_beli' => 15000,
@@ -164,7 +164,7 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        $tobaccoCats = ['tembako olahan', 'original', 'racik'];
+        $tobaccoCats = ['tembakau original', 'tembakau flavor', 'tembakau racik rokok', 'tembako olahan', 'original', 'racik'];
 
         foreach ($items as $item) {
             $produk = Produk::create($item);

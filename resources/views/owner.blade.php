@@ -485,14 +485,14 @@
               <div style="flex: 1; min-width: 160px;">
                 <label class="field-label">Jenis Barang</label>
                 <select id="prod-kategori" onchange="syncUnitByCategory('prod')">
-                  <option value="tembako olahan">Tembako Olahan</option>
-                  <option value="original">Original</option>
-                  <option value="racik">Racik</option>
+                  <option value="tembakau original">Tembakau Original</option>
+                  <option value="tembakau flavor">Tembakau Flavor</option>
+                  <option value="tembakau racik rokok">Tembakau Racik Rokok</option>
+                  <option value="alat linting">Alat Linting</option>
+                  <option value="filter">Filter</option>
                   <option value="papir">Papir</option>
-                  <option value="cengkeh">Cengkeh</option>
-                  <option value="filter rokok">Filter Rokok</option>
                   <option value="aksesoris">Aksesoris</option>
-                  <option value="alat">Alat</option>
+                  <option value="dll">Dll</option>
                 </select>
               </div>
               <div style="flex: 1; min-width: 130px;">
@@ -587,6 +587,7 @@
       <!-- TAB 3: LAPORAN PENJUALAN -->
       <div id="owner-tab-penjualan" class="card hidden">
         <h2><i class="fa-solid fa-receipt"></i> Laporan Penjualan Toko</h2>
+        <div id="owner-penjualan-summary" style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px;"></div>
         <div style="overflow-x: auto;">
           <table>
             <thead>
@@ -802,14 +803,14 @@
           <div style="flex: 1; min-width: 160px;">
             <label class="field-label">Kategori</label>
             <select id="edit-kategori" onchange="syncUnitByCategory('edit')">
-              <option value="tembako olahan">Tembako Olahan</option>
-              <option value="original">Original</option>
-              <option value="racik">Racik</option>
+              <option value="tembakau original">Tembakau Original</option>
+              <option value="tembakau flavor">Tembakau Flavor</option>
+              <option value="tembakau racik rokok">Tembakau Racik Rokok</option>
+              <option value="alat linting">Alat Linting</option>
+              <option value="filter">Filter</option>
               <option value="papir">Papir</option>
-              <option value="cengkeh">Cengkeh</option>
-              <option value="filter rokok">Filter Rokok</option>
               <option value="aksesoris">Aksesoris</option>
-              <option value="alat">Alat</option>
+              <option value="dll">Dll</option>
             </select>
           </div>
           <div style="flex: 1; min-width: 140px;">
@@ -869,7 +870,15 @@
   <script>
     const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const DEFAULT_IMG = @json(asset('assets/logo-icon.jpg'));
-    const TOBACCO_CATS = ['tembako olahan', 'original', 'racik'];
+    const TOBACCO_CATS = ['tembakau original', 'tembakau flavor', 'tembakau racik rokok', 'tembako olahan', 'original', 'racik'];
+    const CAT_ALIAS = {
+      'original': 'tembakau original',
+      'tembako olahan': 'tembakau flavor',
+      'racik': 'tembakau racik rokok',
+      'alat': 'alat linting',
+      'filter rokok': 'filter',
+      'cengkeh': 'dll',
+    };
     const OWNER_ITEMS_PER_PAGE = 9;
     let ownerProdPage = 1;
     let db = { produk: [], absensi: [], penjualan: [], pembelian: [], kasir_code: '', owner_email: '' };
@@ -946,8 +955,12 @@
         halfWrap.classList.remove('hidden');
       } else {
         satuanEl.disabled = false;
-        if (kat === 'filter rokok') {
+        if (kat === 'filter') {
           satuanEl.value = 'bungkus';
+        } else if (kat === 'papir') {
+          satuanEl.value = 'pack';
+        } else if (kat === 'alat linting') {
+          satuanEl.value = 'pics';
         }
         stokLabel.innerText = prefix === 'prod' ? 'Jumlah Stok Beli' : 'Stok';
         beliLabel.innerText = 'Harga Modal (Per Satuan)';
@@ -1207,6 +1220,16 @@
       renderOwnerChartFromFilter();
       renderOwnerProdukTable();
 
+      const totalCash = filtered.penjualan.filter(t => (t.metode_pembayaran || 'Cash') === 'Cash').reduce((a, t) => a + Number(t.total), 0);
+      const totalQris = filtered.penjualan.filter(t => t.metode_pembayaran === 'QRIS').reduce((a, t) => a + Number(t.total), 0);
+      document.getElementById('owner-penjualan-summary').innerHTML = `
+        <div style="flex:1; min-width:220px; background:#202020; border:1px solid var(--card-border); border-left:4px solid var(--success); border-radius:10px; padding:12px 16px;">
+          <small style="color:var(--text-muted); display:block;">Total Gabungan (Buka - Tutup / Semua Shift)</small>
+          <b style="font-size:1.2rem; color:var(--success);">${formatRupiah(omset)}</b>
+          <span style="display:block; font-size:0.8rem; color:var(--text-muted);">${filtered.penjualan.length} transaksi · Cash: ${formatRupiah(totalCash)} | QRIS: ${formatRupiah(totalQris)}</span>
+        </div>
+      `;
+
       document.getElementById('table-owner-penjualan').innerHTML = filtered.penjualan.map(t => {
         const itemsText = (t.items || []).map(i => `${i.nama} (${i.qty} x ${i.satuan})`).join(', ');
         return `
@@ -1425,7 +1448,8 @@
       if (!p) return;
       document.getElementById('edit-id').value = p.id;
       document.getElementById('edit-nama').value = p.nama;
-      document.getElementById('edit-kategori').value = p.kategori;
+      const normCat = CAT_ALIAS[(p.kategori || '').toLowerCase()] || p.kategori;
+      document.getElementById('edit-kategori').value = normCat;
       document.getElementById('edit-satuan').value = p.satuan;
       document.getElementById('edit-stok').value = p.stok;
       document.getElementById('edit-hargabeli').value = formatAngka(p.harga_beli);

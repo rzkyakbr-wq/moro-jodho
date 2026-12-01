@@ -190,10 +190,10 @@ class PosController extends Controller
 
         try {
             Mail::raw(
-                "Halo {$owner->name},\n\nKode pemulihan kata sandi Toko Moro Jodho Anda adalah: {$code}\n\nKode ini berlaku selama 30 menit. Jangan berikan kode ini kepada siapa pun.",
+                "Halo {$owner->name},\n\nKode pemulihan kata sandi Moro Jodho Tobacco Anda adalah: {$code}\n\nKode ini berlaku selama 30 menit. Jangan berikan kode ini kepada siapa pun.",
                 function ($message) use ($owner) {
                     $message->to($owner->email)
-                        ->subject('Kode Atur Ulang Kata Sandi - Toko Moro Jodho');
+                        ->subject('Kode Atur Ulang Kata Sandi - Moro Jodho Tobacco');
                 }
             );
         } catch (\Throwable $e) {
@@ -777,10 +777,10 @@ class PosController extends Controller
 
         try {
             Mail::raw(
-                "Pemberitahuan Stok Habis - Toko Moro Jodho\n\nBarang berikut stoknya baru saja habis (0):\n- {$list}\n\nSilakan segera lakukan kulakan / isi ulang stok melalui halaman Pemilik Toko.",
+                "Pemberitahuan Stok Habis - Moro Jodho Tobacco\n\nBarang berikut stoknya baru saja habis (0):\n- {$list}\n\nSilakan segera lakukan kulakan / isi ulang stok melalui halaman Pemilik Toko.",
                 function ($message) use ($ownerEmail) {
                     $message->to($ownerEmail)
-                        ->subject('Peringatan Stok Barang Habis - Toko Moro Jodho');
+                        ->subject('Peringatan Stok Barang Habis - Moro Jodho Tobacco');
                 }
             );
         } catch (TransportExceptionInterface $exception) {
@@ -805,23 +805,38 @@ class PosController extends Controller
 
         $startDate = $request->query('start_date');
         $endDate = $request->query('end_date');
+        $section = $request->query('section', 'all');
 
         $penjualanQuery = Penjualan::latest();
         $pembelianQuery = Pembelian::with('produk')->latest();
+        $absensiQuery = Absensi::latest();
 
         if ($startDate) {
             $start = Carbon::parse($startDate, 'Asia/Jakarta')->startOfDay()->utc();
             $penjualanQuery->where('created_at', '>=', $start);
             $pembelianQuery->where('created_at', '>=', $start);
+            $absensiQuery->where(function ($q) use ($startDate, $start) {
+                $q->whereDate('tanggal_kerja', '>=', $startDate)
+                    ->orWhere(function ($q2) use ($start) {
+                        $q2->whereNull('tanggal_kerja')->where('created_at', '>=', $start);
+                    });
+            });
         }
         if ($endDate) {
             $end = Carbon::parse($endDate, 'Asia/Jakarta')->endOfDay()->utc();
             $penjualanQuery->where('created_at', '<=', $end);
             $pembelianQuery->where('created_at', '<=', $end);
+            $absensiQuery->where(function ($q) use ($endDate, $end) {
+                $q->whereDate('tanggal_kerja', '<=', $endDate)
+                    ->orWhere(function ($q2) use ($end) {
+                        $q2->whereNull('tanggal_kerja')->where('created_at', '<=', $end);
+                    });
+            });
         }
 
         $penjualans = $penjualanQuery->get();
         $pembelians = $pembelianQuery->get();
+        $absensis = $absensiQuery->get();
 
         $omset = $penjualans->sum('total');
         $kulakan = $pembelians->sum('total_harga');
@@ -868,15 +883,40 @@ class PosController extends Controller
             })->all()
         );
 
+        $absensiSection = $this->buildExcelSection(
+            '4. Laporan Jadwal & Absensi Kasir',
+            ['Waktu', 'Tanggal Kerja', 'Nama Kasir', 'Shift / Jam Kerja', 'Status', 'Koordinat Lokasi', 'Catatan'],
+            $absensis->map(function ($a) {
+                $lokasi = ($a->latitude && $a->longitude) ? "{$a->latitude}, {$a->longitude}" : '-';
+
+                return [
+                    $a->waktu ?? '-',
+                    $a->tanggal_kerja?->format('Y-m-d') ?? $a->created_at?->timezone('Asia/Jakarta')->format('Y-m-d') ?? '-',
+                    $a->karyawan,
+                    $a->shift,
+                    $a->status,
+                    $lokasi,
+                    $a->catatan ?? '-',
+                ];
+            })->all()
+        );
+
+        $sectionsMap = [
+            'keuangan' => [$summarySection],
+            'penjualan' => [$summarySection, $penjualanSection],
+            'kulakan' => [$kulakanSection],
+            'absensi' => [$absensiSection],
+            'all' => [$summarySection, $penjualanSection, $kulakanSection, $absensiSection],
+        ];
+        $chosenSections = $sectionsMap[$section] ?? $sectionsMap['all'];
+
         $html = '<html><head><meta charset="UTF-8"></head><body>'
-            .'<h2>Laporan Lengkap Toko Moro Jodho ('.e($periodeLabel).')</h2>'
-            .$summarySection.'<br>'
-            .$penjualanSection.'<br>'
-            .$kulakanSection
+            .'<h2>Laporan Moro Jodho Tobacco ('.e($periodeLabel).')</h2>'
+            .implode('<br>', $chosenSections)
             .'</body></html>';
 
         $dateSuffix = now('Asia/Jakarta')->format('Y-m-d');
-        $filename = "laporan-moro-jodho-{$dateSuffix}.xls";
+        $filename = "laporan-moro-jodho-tobacco-{$section}-{$dateSuffix}.xls";
 
         return response($html, 200, [
             'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',

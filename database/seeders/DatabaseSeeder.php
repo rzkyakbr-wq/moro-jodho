@@ -134,8 +134,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nama' => 'Filter Busa Regular (Isi 100)',
-                'kategori' => 'aksesoris',
-                'satuan' => 'pack',
+                'kategori' => 'filter rokok',
+                'satuan' => 'bungkus',
                 'stok' => 80,
                 'harga_beli' => 6000,
                 'harga_jual' => 10000,

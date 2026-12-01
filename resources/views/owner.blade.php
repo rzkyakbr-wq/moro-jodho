@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Halaman Pemilik Toko - Moro Jodho</title>
+  <title>Halaman Pemilik - Moro Jodho Tobacco</title>
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/logo-icon.jpg') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -371,9 +371,9 @@
 
   <header>
     <div class="brand-logo-container">
-      <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Logo Toko Moro Jodho" class="brand-logo-img">
+      <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Logo Moro Jodho Tobacco" class="brand-logo-img">
       <div class="brand-title">
-        <h1>Moro Jodho — Pemilik</h1>
+        <h1>Moro Jodho Tobacco — Pemilik</h1>
         <p>Halaman Pengelolaan Toko &amp; Laporan Keuangan</p>
       </div>
     </div>
@@ -428,24 +428,37 @@
         </div>
       </div>
 
-      <!-- SARING TANGGAL & 1 TOMBOL UNDUH EXCEL -->
+      <!-- SARING TANGGAL & UNDUH LAPORAN PILIHAN -->
       <div class="date-filter-box">
         <div class="date-inputs">
           <div>
-            <label>Dari Tanggal</label>
-            <input type="date" id="filter-start-date" onchange="applyDateFilter()">
+            <label>Dari Tanggal (Laporan)</label>
+            <input type="date" id="filter-start-date" onchange="applyDateFilter(true)">
           </div>
           <div>
-            <label>Sampai Tanggal</label>
-            <input type="date" id="filter-end-date" onchange="applyDateFilter()">
+            <label>Sampai Tanggal (Laporan)</label>
+            <input type="date" id="filter-end-date" onchange="applyDateFilter(true)">
           </div>
-          <div style="min-width: auto; flex: 0;">
-            <button type="button" class="btn-secondary" onclick="resetDateFilter()">Tampilkan Semua</button>
+          <div style="min-width: auto; flex: 0; display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="setQuickDateRange('today')">Hari Ini</button>
+            <button type="button" class="btn-secondary" onclick="setQuickDateRange('7days')">7 Hari</button>
+            <button type="button" class="btn-secondary" onclick="setQuickDateRange('month')">Bulan Ini</button>
+            <button type="button" class="btn-secondary" onclick="resetDateFilter()">Semua</button>
           </div>
         </div>
-        <div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+          <div>
+            <label style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Pilih Jenis Laporan Unduhan</label>
+            <select id="export-section-select" onchange="updateExportHref()" style="margin-bottom:0; min-width:210px;">
+              <option value="all">Semua Laporan Lengkap</option>
+              <option value="penjualan">Laporan Penjualan &amp; Ringkasan</option>
+              <option value="kulakan">Laporan Riwayat Kulakan</option>
+              <option value="absensi">Laporan Jadwal &amp; Absensi</option>
+              <option value="keuangan">Ringkasan Keuangan Saja</option>
+            </select>
+          </div>
           <a id="btn-export-excel" href="{{ route('owner.export') }}" class="btn-excel">
-            <i class="fa-solid fa-file-excel"></i> Unduh Laporan Excel (.xls)
+            <i class="fa-solid fa-file-excel"></i> Unduh Laporan (.xls)
           </a>
         </div>
       </div>
@@ -477,6 +490,7 @@
                   <option value="racik">Racik</option>
                   <option value="papir">Papir</option>
                   <option value="cengkeh">Cengkeh</option>
+                  <option value="filter rokok">Filter Rokok</option>
                   <option value="aksesoris">Aksesoris</option>
                   <option value="alat">Alat</option>
                 </select>
@@ -485,6 +499,7 @@
                 <label class="field-label">Satuan Stok</label>
                 <select id="prod-satuan">
                   <option value="gram">gram</option>
+                  <option value="bungkus">bungkus</option>
                   <option value="pics">pics</option>
                   <option value="pack">pack</option>
                 </select>
@@ -591,9 +606,31 @@
         </div>
       </div>
 
-      <!-- TAB 4: ABSENSI & LOKASI KASIR -->
+      <!-- TAB 4: ABSENSI & JADWAL KASIR -->
       <div id="owner-tab-absensi" class="card hidden">
-        <h2><i class="fa-solid fa-clipboard-user"></i> Riwayat Absensi &amp; Lokasi Kasir</h2>
+        <h2>
+          <span><i class="fa-solid fa-clipboard-user"></i> Riwayat Jadwal &amp; Absensi Kasir</span>
+        </h2>
+        <div class="date-filter-box" style="margin-bottom:16px;">
+          <div class="date-inputs">
+            <div>
+              <label>Jadwal Dari Tanggal</label>
+              <input type="date" id="absensi-start-date" onchange="renderOwnerAbsensi()">
+            </div>
+            <div>
+              <label>Jadwal Sampai Tanggal</label>
+              <input type="date" id="absensi-end-date" onchange="renderOwnerAbsensi()">
+            </div>
+            <div style="min-width:auto; flex:0;">
+              <button type="button" class="btn-secondary" onclick="resetAbsensiFilter()">Semua Jadwal</button>
+            </div>
+          </div>
+          <div>
+            <a id="btn-export-absensi" href="{{ route('owner.export', ['section' => 'absensi']) }}" class="btn-excel">
+              <i class="fa-solid fa-file-excel"></i> Unduh Jadwal (.xls)
+            </a>
+          </div>
+        </div>
         <div style="overflow-x: auto;">
           <table>
             <thead>
@@ -653,6 +690,21 @@
       <!-- DIAGRAM KEUANGAN (DI BAWAH) -->
       <div class="card">
         <h2><i class="fa-solid fa-chart-column"></i> Diagram Ringkasan Keuangan Toko</h2>
+        <div class="date-filter-box" style="margin-bottom:16px;">
+          <div class="date-inputs">
+            <div>
+              <label>Diagram Dari Tanggal</label>
+              <input type="date" id="chart-start-date" onchange="renderOwnerChartFromFilter()">
+            </div>
+            <div>
+              <label>Diagram Sampai Tanggal</label>
+              <input type="date" id="chart-end-date" onchange="renderOwnerChartFromFilter()">
+            </div>
+            <div style="min-width:auto; flex:0;">
+              <button type="button" class="btn-secondary" onclick="resetChartFilter()">Semua Tanggal</button>
+            </div>
+          </div>
+        </div>
         <div style="height: 300px; position: relative;">
           <canvas id="financialChart"></canvas>
         </div>
@@ -755,6 +807,7 @@
               <option value="racik">Racik</option>
               <option value="papir">Papir</option>
               <option value="cengkeh">Cengkeh</option>
+              <option value="filter rokok">Filter Rokok</option>
               <option value="aksesoris">Aksesoris</option>
               <option value="alat">Alat</option>
             </select>
@@ -763,6 +816,7 @@
             <label class="field-label">Satuan</label>
             <select id="edit-satuan">
               <option value="gram">gram</option>
+              <option value="bungkus">bungkus</option>
               <option value="pics">pics</option>
               <option value="pack">pack</option>
             </select>
@@ -892,6 +946,9 @@
         halfWrap.classList.remove('hidden');
       } else {
         satuanEl.disabled = false;
+        if (kat === 'filter rokok') {
+          satuanEl.value = 'bungkus';
+        }
         stokLabel.innerText = prefix === 'prod' ? 'Jumlah Stok Beli' : 'Stok';
         beliLabel.innerText = 'Harga Modal (Per Satuan)';
         jualLabel.innerText = 'Harga Jual (Per Satuan)';
@@ -1004,39 +1061,72 @@
       return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
     }
 
-    function getFilteredData() {
-      const start = document.getElementById('filter-start-date').value;
-      const end = document.getElementById('filter-end-date').value;
-
-      const filterByDate = (list) => list.filter(item => {
-        const dStr = toJakartaDateString(item.created_at);
+    function filterListByRange(list, start, end, useTanggalKerja = false) {
+      return list.filter(item => {
+        const dStr = (useTanggalKerja && item.tanggal_kerja)
+          ? String(item.tanggal_kerja).slice(0, 10)
+          : toJakartaDateString(item.created_at);
         if (!dStr) return true;
         if (start && dStr < start) return false;
         if (end && dStr > end) return false;
         return true;
       });
+    }
+
+    function getFilteredData() {
+      const start = document.getElementById('filter-start-date').value;
+      const end = document.getElementById('filter-end-date').value;
 
       return {
-        penjualan: filterByDate(db.penjualan),
-        pembelian: filterByDate(db.pembelian),
+        penjualan: filterListByRange(db.penjualan, start, end),
+        pembelian: filterListByRange(db.pembelian, start, end),
       };
     }
 
-    function applyDateFilter() {
+    function updateExportHref() {
       const start = document.getElementById('filter-start-date').value;
       const end = document.getElementById('filter-end-date').value;
+      const section = document.getElementById('export-section-select').value;
       const params = new URLSearchParams();
       if (start) params.set('start_date', start);
       if (end) params.set('end_date', end);
+      if (section && section !== 'all') params.set('section', section);
       const qs = params.toString();
       document.getElementById('btn-export-excel').href = `{{ route('owner.export') }}${qs ? '?' + qs : ''}`;
+    }
+
+    function applyDateFilter(syncSubFilters = false) {
+      const start = document.getElementById('filter-start-date').value;
+      const end = document.getElementById('filter-end-date').value;
+      if (syncSubFilters) {
+        document.getElementById('chart-start-date').value = start;
+        document.getElementById('chart-end-date').value = end;
+        document.getElementById('absensi-start-date').value = start;
+        document.getElementById('absensi-end-date').value = end;
+      }
+      updateExportHref();
       renderOwnerDashboard();
+    }
+
+    function setQuickDateRange(preset) {
+      const now = new Date();
+      const today = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+      let start = today;
+      if (preset === '7days') {
+        const d = new Date(now.getTime() - 6 * 86400000);
+        start = d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+      } else if (preset === 'month') {
+        start = today.slice(0, 8) + '01';
+      }
+      document.getElementById('filter-start-date').value = start;
+      document.getElementById('filter-end-date').value = today;
+      applyDateFilter(true);
     }
 
     function resetDateFilter() {
       document.getElementById('filter-start-date').value = '';
       document.getElementById('filter-end-date').value = '';
-      applyDateFilter();
+      applyDateFilter(true);
     }
 
     async function loadOwnerData() {
@@ -1114,7 +1204,7 @@
       document.getElementById('stat-beli').innerText = formatRupiah(kulakan);
       document.getElementById('stat-profit').innerText = formatRupiah(profit);
 
-      renderFinancialChart(omset, kulakan, profit);
+      renderOwnerChartFromFilter();
       renderOwnerProdukTable();
 
       document.getElementById('table-owner-penjualan').innerHTML = filtered.penjualan.map(t => {
@@ -1148,7 +1238,19 @@
         `;
       }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Belum ada data kulakan pada rentang tanggal ini.</td></tr>';
 
-      document.getElementById('table-owner-absensi').innerHTML = db.absensi.map(a => {
+      renderOwnerAbsensi();
+    }
+
+    function renderOwnerAbsensi() {
+      const start = document.getElementById('absensi-start-date').value;
+      const end = document.getElementById('absensi-end-date').value;
+      const params = new URLSearchParams({ section: 'absensi' });
+      if (start) params.set('start_date', start);
+      if (end) params.set('end_date', end);
+      document.getElementById('btn-export-absensi').href = `{{ route('owner.export') }}?${params.toString()}`;
+
+      const list = filterListByRange(db.absensi, start, end, true);
+      document.getElementById('table-owner-absensi').innerHTML = list.map(a => {
         let locHtml = '<span style="color:var(--text-muted);">Lokasi tidak tersedia</span>';
         if (a.latitude && a.longitude) {
           const accText = a.akurasi ? `Akurasi ±${a.akurasi} meter` : 'Lokasi aktif';
@@ -1164,7 +1266,29 @@
             <td>${a.catatan || '-'}</td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Belum ada data absensi.</td></tr>';
+      }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Belum ada data jadwal/absensi pada rentang tanggal ini.</td></tr>';
+    }
+
+    function resetAbsensiFilter() {
+      document.getElementById('absensi-start-date').value = '';
+      document.getElementById('absensi-end-date').value = '';
+      renderOwnerAbsensi();
+    }
+
+    function renderOwnerChartFromFilter() {
+      const start = document.getElementById('chart-start-date').value;
+      const end = document.getElementById('chart-end-date').value;
+      const sales = filterListByRange(db.penjualan, start, end);
+      const buys = filterListByRange(db.pembelian, start, end);
+      const omset = sales.reduce((a, t) => a + Number(t.total), 0);
+      const kulakan = buys.reduce((a, b) => a + Number(b.total_harga ?? (b.harga_beli * b.jumlah)), 0);
+      renderFinancialChart(omset, kulakan, omset - kulakan);
+    }
+
+    function resetChartFilter() {
+      document.getElementById('chart-start-date').value = '';
+      document.getElementById('chart-end-date').value = '';
+      renderOwnerChartFromFilter();
     }
 
     function openMapModal(nama, lat, lng, akurasi) {

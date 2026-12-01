@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Toko Moro Jodho - Pilih Halaman</title>
+  <title>Moro Jodho Tobacco - Pilih Halaman</title>
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/logo-icon.jpg') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -136,8 +136,8 @@
 <body>
 
   <div class="logo-wrapper">
-    <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Logo Moro Jodho">
-    <h1>Moro Jodho</h1>
+    <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Logo Moro Jodho Tobacco">
+    <h1>Moro Jodho Tobacco</h1>
     <p>Toko Tembakau &amp; Perlengkapan Meracik — Semarang</p>
   </div>
 
@@ -172,7 +172,7 @@
   </div>
 
   <footer>
-    &copy; {{ date('Y') }} Toko Moro Jodho &mdash; Indonesian Tobacco
+    &copy; {{ date('Y') }} Moro Jodho Tobacco &mdash; Indonesian Tobacco
   </footer>
 
 </body>

@@ -16,7 +16,10 @@ class PosTest extends TestCase
         $response = $this->get('/kasir');
 
         $response->assertStatus(200);
-        $response->assertSee('Toko Moro Jodho');
+        $response->assertSee('Moro Jodho Tobacco');
+        $response->assertSee('Menyediakan tembakau racik, original, flavor, racik rokok, alat linting, dll.');
+        $response->assertSee('Filter Rokok');
+        $response->assertSee('Riwayat Penjualan Hari Ini');
         $response->assertSee('Sabang sampai Merauke');
         $response->assertSee('Tembakau Gayo');
         $response->assertSee('Tembakau Lembah Baliem');
@@ -30,9 +33,14 @@ class PosTest extends TestCase
 
         $page = $this->get('/owner');
         $page->assertStatus(200)
+            ->assertSee('Moro Jodho Tobacco')
             ->assertSee('Email Gmail Pemilik')
             ->assertSee('Riwayat Kulakan')
-            ->assertSee('Absensi &amp; Lokasi Kasir', false)
+            ->assertSee('Diagram Dari Tanggal')
+            ->assertSee('Jadwal Dari Tanggal')
+            ->assertSee('Pilih Jenis Laporan Unduhan')
+            ->assertSee('Filter Rokok')
+            ->assertSee('bungkus')
             ->assertDontSee('MoroJodho#2026!');
     }
 
@@ -122,5 +130,10 @@ class PosTest extends TestCase
             ->assertJsonPath('stok_habis.0', 'Tembakau Uji Eceran');
 
         $this->assertEquals(0, Produk::findOrFail($produkId)->stok);
+
+        $exportRes = $this->get('/owner/export?section=absensi&start_date=2026-01-01&end_date=2026-12-31');
+        $exportRes->assertStatus(200)
+            ->assertSee('Laporan Moro Jodho Tobacco')
+            ->assertSee('Laporan Jadwal &amp; Absensi Kasir', false);
     }
 }

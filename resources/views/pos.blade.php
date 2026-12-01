@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Toko Tembakau Moro Jodho - Katalog &amp; Kasir</title>
+  <title>Moro Jodho Tobacco - Katalog &amp; Kasir</title>
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/logo-icon.jpg') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -510,9 +510,9 @@
 
   <header>
     <div class="brand-logo-container">
-      <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Logo Toko Moro Jodho" class="brand-logo-img">
+      <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Logo Moro Jodho Tobacco" class="brand-logo-img">
       <div class="brand-title">
-        <h1>Moro Jodho</h1>
+        <h1>Moro Jodho Tobacco</h1>
         <p>Toko Tembakau &amp; Perlengkapan Meracik</p>
       </div>
     </div>
@@ -549,8 +549,8 @@
     <div id="section-customer">
 
       <div class="profile-hero-banner">
-        <h2>Toko Moro Jodho</h2>
-        <p>Penyedia racikan tembakau mole pilihan, virginia premium, cengkeh rajang aromatik, papir manis, serta perlengkapan meracik lengkap di Semarang.</p>
+        <h2>Moro Jodho Tobacco</h2>
+        <p>Menyediakan tembakau racik, original, flavor, racik rokok, alat linting, dll.</p>
         <div class="profile-meta-tags">
           <a href="https://maps.app.goo.gl/DZRpVj27LzvUehgQ6" target="_blank" class="meta-tag">
             <i class="fa-solid fa-location-dot"></i> Jl. Simongan, Semarang (Google Maps)
@@ -586,6 +586,7 @@
               <button class="filter-btn" onclick="filterKategori('customer', 'racik', this)">Racik</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'papir', this)">Papir</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'cengkeh', this)">Cengkeh</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'filter rokok', this)">Filter Rokok</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'aksesoris', this)">Aksesoris</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'alat', this)">Alat</button>
             </div>
@@ -701,6 +702,7 @@
           <button class="filter-btn" onclick="filterKategori('kasir', 'racik', this)">Racik</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'papir', this)">Papir</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'cengkeh', this)">Cengkeh</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'filter rokok', this)">Filter Rokok</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'aksesoris', this)">Aksesoris</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'alat', this)">Alat</button>
         </div>
@@ -753,9 +755,10 @@
         </div>
       </div>
 
-      <!-- TAB 2: LAPORAN PENJUALAN KASIR -->
+      <!-- TAB 2: LAPORAN PENJUALAN KASIR (HARI INI) -->
       <div id="kasir-tab-laporan" class="card hidden">
-        <h2><i class="fa-solid fa-receipt"></i> Laporan Penjualan Toko</h2>
+        <h2><i class="fa-solid fa-receipt"></i> Riwayat Penjualan Hari Ini</h2>
+        <div id="kasir-laporan-summary" style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px;"></div>
         <div style="overflow-x: auto;">
           <table>
             <thead>
@@ -858,7 +861,7 @@
   <!-- TEMPLATE NOTA PRINT -->
   <div id="receipt-print">
     <div style="text-align: center; margin-bottom: 8px;">
-      <h3>TOKO MORO JODHO</h3>
+      <h3>MORO JODHO TOBACCO</h3>
       <p style="font-size: 10px;">Jl. Simongan, Semarang Barat</p>
       <p style="font-size: 10px;">WA: +62 857-2804-0343</p>
       <p>================================</p>
@@ -1134,7 +1137,7 @@
     function kirimPesananWA() {
       if (waCart.length === 0) return alert('Silakan pilih barang terlebih dahulu!');
       const noWA = "6285728040343";
-      let pesan = "Halo Toko Moro Jodho, saya ingin memesan:\n\n";
+      let pesan = "Halo Moro Jodho Tobacco, saya ingin memesan:\n\n";
       let total = 0;
       waCart.forEach((item, i) => {
         const sub = item.harga * item.qty;
@@ -1324,9 +1327,41 @@
       }
     }
 
+    function toJakartaDateString(isoStr) {
+      if (!isoStr) return '';
+      return new Date(isoStr).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    }
+
     function renderKasirLaporan() {
+      const todayJkt = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+      const kasirName = currentUser ? currentUser.username : '';
+      const todaySales = db.penjualan.filter(t => {
+        const dStr = toJakartaDateString(t.created_at);
+        if (dStr !== todayJkt) return false;
+        if (kasirName && t.kasir !== kasirName) return false;
+        return true;
+      });
+
+      const totalOmset = todaySales.reduce((acc, t) => acc + Number(t.total || 0), 0);
+      const totalCash = todaySales.filter(t => (t.metode_pembayaran || 'Cash') === 'Cash').reduce((acc, t) => acc + Number(t.total || 0), 0);
+      const totalQris = todaySales.filter(t => t.metode_pembayaran === 'QRIS').reduce((acc, t) => acc + Number(t.total || 0), 0);
+
+      document.getElementById('kasir-laporan-summary').innerHTML = `
+        <div style="flex:1; min-width:180px; background:#202020; border:1px solid var(--card-border); border-left:4px solid var(--primary-accent); border-radius:10px; padding:14px;">
+          <small style="color:var(--text-muted); display:block;">Kasir (${todayJkt})</small>
+          <b style="font-size:1.1rem; color:#fff;">${kasirName || '-'}</b>
+          <span style="display:block; font-size:0.8rem; color:var(--primary-accent);">${todaySales.length} transaksi hari ini</span>
+        </div>
+        <div style="flex:1; min-width:180px; background:#202020; border:1px solid var(--card-border); border-left:4px solid var(--success); border-radius:10px; padding:14px;">
+          <small style="color:var(--text-muted); display:block;">Total Penjualan Anda Hari Ini</small>
+          <b style="font-size:1.25rem; color:var(--success);">${formatRupiah(totalOmset)}</b>
+          <span style="display:block; font-size:0.8rem; color:var(--text-muted);">Cash: ${formatRupiah(totalCash)} | QRIS: ${formatRupiah(totalQris)}</span>
+        </div>
+      `;
+
       const tbody = document.getElementById('table-kasir-laporan');
-      tbody.innerHTML = db.penjualan.map((t, idx) => {
+      tbody.innerHTML = todaySales.map((t) => {
+        const idx = db.penjualan.indexOf(t);
         const itemsHtml = (t.items || []).map(i => `${i.nama} (${i.qty} x ${i.satuan})`).join(', ');
         return `
           <tr>
@@ -1341,7 +1376,7 @@
             <td><button class="btn-sm" onclick="cetakStrukDariRiwayat(${idx})"><i class="fa-solid fa-print"></i> Cetak</button></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada transaksi penjualan.</td></tr>';
+      }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada transaksi penjualan Anda hari ini.</td></tr>';
     }
 
     function renderKasirAbsensi() {

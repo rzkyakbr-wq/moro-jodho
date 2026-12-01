@@ -583,6 +583,7 @@
                 <th>Harga Modal</th>
                 <th>Total Pengeluaran</th>
                 <th>Catatan</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="table-owner-kulakan"></tbody>
@@ -861,6 +862,27 @@
         </div>
 
         <button type="submit" class="btn-add-cart">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT KULAKAN (OWNER) -->
+  <div id="modal-edit-kulakan" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-truck-ramp-box"></i> Edit Riwayat Kulakan</h3>
+        <button class="modal-close" onclick="closeEditKulakanModal()">&times;</button>
+      </div>
+      <form onsubmit="submitEditKulakan(event)">
+        <input type="hidden" id="edit-kulakan-id">
+        <p id="edit-kulakan-nama" style="font-weight:700; color:#fff; margin-bottom:12px;"></p>
+        <label class="field-label" id="edit-kulakan-jumlah-label">Jumlah Masuk</label>
+        <input type="number" id="edit-kulakan-jumlah" min="1" required>
+        <label class="field-label" id="edit-kulakan-harga-label">Harga Modal (Rp)</label>
+        <input type="text" inputmode="numeric" id="edit-kulakan-harga" required oninput="formatRibuanInput(this)">
+        <label class="field-label">Catatan</label>
+        <input type="text" id="edit-kulakan-catatan" placeholder="Catatan kulakan...">
+        <button type="submit" class="btn-add-cart">Simpan Perubahan Kulakan</button>
       </form>
     </div>
   </div>
@@ -1330,17 +1352,22 @@
       document.getElementById('table-owner-kulakan').innerHTML = filtered.pembelian.map(b => {
         const unitNote = b.produk && isTobacco(b.produk.kategori) ? ' / ons' : '';
         const tgl = toJakartaDateString(b.created_at) || '-';
+        const namaProd = b.produk ? b.produk.nama : 'Produk #' + b.produk_id;
         return `
           <tr>
             <td>${tgl}</td>
-            <td><b>${b.produk ? b.produk.nama : 'Produk #' + b.produk_id}</b></td>
+            <td><b>${namaProd}</b></td>
             <td>${b.jumlah} ${b.produk ? b.produk.satuan : ''}</td>
             <td>${formatRupiah(b.harga_beli)}${unitNote}</td>
             <td><b>${formatRupiah(b.total_harga ?? (b.harga_beli * b.jumlah))}</b></td>
             <td>${b.catatan || '-'}</td>
+            <td style="white-space: nowrap;">
+              <button class="btn-edit" onclick="openEditKulakanModal(${b.id})"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button class="btn-del" onclick="hapusKulakan(${b.id}, '${namaProd.replace(/'/g, "\\'")}')"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Belum ada data kulakan pada rentang tanggal ini.</td></tr>';
+      }).join('') || '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada data kulakan pada rentang tanggal ini.</td></tr>';
 
       renderOwnerAbsensi();
     }
@@ -1616,6 +1643,56 @@
         });
         document.getElementById('setting-owner-password').value = '';
         alert(res.message);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function openEditKulakanModal(id) {
+      const b = db.pembelian.find(item => item.id == id);
+      if (!b) return;
+      const tobacco = b.produk && isTobacco(b.produk.kategori);
+      const satuan = b.produk ? b.produk.satuan : '';
+      document.getElementById('edit-kulakan-id').value = b.id;
+      document.getElementById('edit-kulakan-nama').innerText = b.produk ? b.produk.nama : `Produk #${b.produk_id}`;
+      document.getElementById('edit-kulakan-jumlah-label').innerText = `Jumlah Masuk (${satuan})`;
+      document.getElementById('edit-kulakan-harga-label').innerText = tobacco ? 'Harga Modal (Per Ons / 100g)' : `Harga Modal (Per ${satuan})`;
+      document.getElementById('edit-kulakan-jumlah').value = b.jumlah;
+      document.getElementById('edit-kulakan-harga').value = formatAngka(b.harga_beli);
+      document.getElementById('edit-kulakan-catatan').value = b.catatan || '';
+      document.getElementById('modal-edit-kulakan').classList.remove('hidden');
+    }
+
+    function closeEditKulakanModal() {
+      document.getElementById('modal-edit-kulakan').classList.add('hidden');
+    }
+
+    async function submitEditKulakan(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-kulakan-id').value;
+      try {
+        const res = await apiJson(`/pos-api/kulakan/${id}`, {
+          method: 'POST',
+          body: JSON.stringify({
+            jumlah: Number(document.getElementById('edit-kulakan-jumlah').value),
+            harga_beli: parseAngka(document.getElementById('edit-kulakan-harga').value),
+            catatan: document.getElementById('edit-kulakan-catatan').value,
+          }),
+        });
+        closeEditKulakanModal();
+        alert(res.message);
+        await loadOwnerData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function hapusKulakan(id, nama) {
+      if (!confirm(`Yakin ingin menghapus riwayat kulakan "${nama}"? Stok produk akan disesuaikan.`)) return;
+      try {
+        const res = await apiJson(`/pos-api/kulakan/${id}`, { method: 'DELETE' });
+        alert(res.message);
+        await loadOwnerData();
       } catch (err) {
         alert(err.message);
       }

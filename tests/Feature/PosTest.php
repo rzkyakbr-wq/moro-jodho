@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Absensi;
+use App\Models\Pembelian;
 use App\Models\Penjualan;
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -224,5 +225,26 @@ class PosTest extends TestCase
 
         $this->deleteJson("/pos-api/absensi/{$absen->id}")->assertStatus(200);
         $this->assertNull(Absensi::find($absen->id));
+
+        // Owner edits and deletes kulakan
+        $restockRes = $this->postJson("/pos-api/produk/{$produk->id}/restock", [
+            'jumlah' => 5,
+            'harga_beli' => 2500,
+            'catatan' => 'Kulakan uji',
+        ])->assertStatus(200);
+        $this->assertEquals(15, $produk->fresh()->stok);
+
+        $kulakanId = Pembelian::latest('id')->firstOrFail()->id;
+        $this->postJson("/pos-api/kulakan/{$kulakanId}", [
+            'jumlah' => 8,
+            'harga_beli' => 3000,
+            'catatan' => 'Koreksi kulakan',
+        ])->assertStatus(200)
+            ->assertJsonPath('pembelian.total_harga', 24000);
+        $this->assertEquals(18, $produk->fresh()->stok);
+
+        $this->deleteJson("/pos-api/kulakan/{$kulakanId}")->assertStatus(200);
+        $this->assertEquals(10, $produk->fresh()->stok);
+        $this->assertNull(Pembelian::find($kulakanId));
     }
 }

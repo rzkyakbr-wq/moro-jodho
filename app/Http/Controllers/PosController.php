@@ -398,6 +398,74 @@ class PosController extends Controller
         ]);
     }
 
+    public function updateKulakan(Request $request, int $id): JsonResponse
+    {
+        $user = $request->session()->get('pos_user');
+        if (! $user || $user['role'] !== 'owner') {
+            return response()->json(['message' => 'Akses ditolak. Khusus Pemilik Toko.'], 403);
+        }
+
+        $pembelian = Pembelian::findOrFail($id);
+
+        $validated = $request->validate([
+            'jumlah' => ['required', 'integer', 'min:1'],
+            'harga_beli' => ['required', 'integer', 'min:0'],
+            'catatan' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $updated = DB::transaction(function () use ($pembelian, $validated) {
+            $produk = Produk::lockForUpdate()->find($pembelian->produk_id);
+            $delta = (int) $validated['jumlah'] - (int) $pembelian->jumlah;
+            $isTobacco = $produk ? $this->isTobacco($produk->kategori) : false;
+
+            if ($produk) {
+                $produk->stok = max(0, (int) $produk->stok + $delta);
+                $produk->harga_beli = (int) $validated['harga_beli'];
+                $produk->save();
+            }
+
+            $totalKulakan = $isTobacco
+                ? (int) round(($validated['jumlah'] / 100) * $validated['harga_beli'])
+                : (int) $validated['jumlah'] * (int) $validated['harga_beli'];
+
+            $pembelian->jumlah = (int) $validated['jumlah'];
+            $pembelian->harga_beli = (int) $validated['harga_beli'];
+            $pembelian->total_harga = $totalKulakan;
+            $pembelian->catatan = ($validated['catatan'] ?? '') ?: 'Kulakan';
+            $pembelian->save();
+
+            return $pembelian;
+        });
+
+        return response()->json([
+            'message' => 'Riwayat kulakan berhasil diperbarui!',
+            'pembelian' => $updated,
+        ]);
+    }
+
+    public function deleteKulakan(Request $request, int $id): JsonResponse
+    {
+        $user = $request->session()->get('pos_user');
+        if (! $user || $user['role'] !== 'owner') {
+            return response()->json(['message' => 'Akses ditolak. Khusus Pemilik Toko.'], 403);
+        }
+
+        $pembelian = Pembelian::findOrFail($id);
+
+        DB::transaction(function () use ($pembelian) {
+            $produk = Produk::lockForUpdate()->find($pembelian->produk_id);
+            if ($produk) {
+                $produk->stok = max(0, (int) $produk->stok - (int) $pembelian->jumlah);
+                $produk->save();
+            }
+            $pembelian->delete();
+        });
+
+        return response()->json([
+            'message' => 'Riwayat kulakan berhasil dihapus & stok disesuaikan!',
+        ]);
+    }
+
     public function updateProduk(Request $request, int $id): JsonResponse
     {
         $user = $request->session()->get('pos_user');

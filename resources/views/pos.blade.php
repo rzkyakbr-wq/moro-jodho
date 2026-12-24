@@ -215,11 +215,20 @@
       gap: 16px;
       margin-top: 6px;
     }
-    @media (max-width: 960px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 960px) { .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) {
-      header { padding: 12px 16px; }
-      .container { padding: 16px 14px; }
-      .product-grid { grid-template-columns: 1fr; }
+      header { padding: 10px 14px; }
+      .brand-title h1 { font-size: 1.02rem; }
+      .brand-logo-img { width: 36px; height: 36px; }
+      nav button { padding: 6px 12px; font-size: 0.78rem; }
+      .container { padding: 14px 12px; }
+      .card { padding: 16px 14px; border-radius: 16px; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .product-img-wrapper { height: 118px; }
+      .product-details { padding: 10px; gap: 8px; }
+      .product-title { font-size: 0.85rem; }
+      .product-price { font-size: 0.9rem; }
+      .btn-add-cart, .btn-add-half, .btn-add-custom { padding: 7px 8px; font-size: 0.75rem; }
     }
 
     .product-card {

@@ -423,8 +423,17 @@
     }
 
     @media (max-width: 600px) {
-      header { padding: 12px 16px; }
-      .container { padding: 16px 14px; }
+      header { padding: 10px 14px; }
+      .brand-title h1 { font-size: 1rem; }
+      .brand-logo-img { width: 36px; height: 36px; }
+      nav a, nav button { padding: 6px 12px; font-size: 0.78rem; }
+      .container { padding: 14px 12px; }
+      .card { padding: 16px 14px; border-radius: 16px; }
+      .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .stat-card { padding: 12px 10px; border-radius: 14px; }
+      .stat-card h4 { font-size: 0.65rem; }
+      .stat-card p { font-size: 0.95rem; }
+      .stat-card small { font-size: 0.66rem; }
     }
   </style>
 </head>

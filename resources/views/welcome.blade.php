@@ -98,7 +98,11 @@
     }
 
     @media (max-width: 600px) {
-      .cards { grid-template-columns: 1fr; max-width: 360px; }
+      .cards { gap: 12px; }
+      .link-card { padding: 22px 14px; border-radius: 18px; }
+      .icon-circle { width: 52px; height: 52px; font-size: 1.3rem; }
+      .link-card h2 { font-size: 1rem; }
+      .link-card p { font-size: 0.76rem; }
     }
 
     .link-card {

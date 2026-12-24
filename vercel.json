@@ -8,6 +8,10 @@
   },
   "routes": [
     {
+      "src": "/google54f5db6632f7e340.html",
+      "dest": "/public/google54f5db6632f7e340.html"
+    },
+    {
       "src": "/assets/(.*)",
       "dest": "/public/assets/$1"
     },

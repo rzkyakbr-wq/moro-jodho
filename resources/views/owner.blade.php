@@ -4,296 +4,350 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Halaman Pemilik - Moro Jodho Tobacco</title>
+  <title>Owner - Moro Jodho Tobacco</title>
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/logo-icon.jpg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --primary: #1e1e1e;
-      --primary-accent: #c6a052;
-      --gold-hover: #e5b95f;
-      --bg-dark: #121212;
-      --card-bg: #1a1a1a;
-      --card-border: #2a2a2a;
-      --text-light: #f0f0f0;
-      --text-muted: #a0a0a0;
-      --success: #2ecc71;
-      --danger: #e74c3c;
+      --primary-accent: #d4af62;
+      --gold-bright: #f0cc7c;
+      --bg-dark: #0b0b0e;
+      --card-bg: rgba(22, 22, 28, 0.85);
+      --surface-2: rgba(32, 32, 40, 0.72);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 98, 0.32);
+      --text-light: #f5f5f7;
+      --text-muted: #9898a6;
+      --success: #34d399;
+      --danger: #f87171;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-light); line-height: 1.6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(212, 175, 98, 0.1), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(52, 211, 153, 0.05), transparent 35%);
+      color: var(--text-light);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
 
     header {
-      background: rgba(26, 26, 26, 0.95);
-      backdrop-filter: blur(10px);
+      background: rgba(13, 13, 17, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--card-border);
-      padding: 12px 30px;
+      padding: 12px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
       z-index: 1000;
+      gap: 12px;
     }
 
-    .brand-logo-container { display: flex; align-items: center; gap: 14px; }
+    .brand-logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
     .brand-logo-img {
-      width: 48px;
-      height: 48px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid var(--primary-accent);
+      box-shadow: 0 0 16px rgba(212, 175, 98, 0.25);
     }
     .brand-title h1 {
-      font-size: 1.25rem;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
       font-weight: 800;
-      color: var(--primary-accent);
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      color: var(--gold-bright);
+      letter-spacing: 0.4px;
     }
-    .brand-title p { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.5px; }
 
-    nav { display: flex; gap: 10px; align-items: center; }
+    nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     nav a, nav button {
-      background: #252525;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-light);
       border: 1px solid var(--card-border);
-      padding: 8px 18px;
-      border-radius: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       text-decoration: none;
-      transition: all 0.25s ease;
-      display: flex;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     nav a:hover, nav button:hover {
-      background: var(--primary-accent);
-      color: #000;
-      border-color: var(--primary-accent);
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
     }
 
-    .container { padding: 25px; max-width: 1300px; margin: 0 auto; }
+    .container { padding: 24px 20px; max-width: 1320px; margin: 0 auto; }
 
     .card {
       background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 24px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
     .card h2 {
-      font-size: 1.2rem;
-      color: var(--primary-accent);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-light);
       border-bottom: 1px solid var(--card-border);
-      padding-bottom: 12px;
-      margin-bottom: 20px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
+    .card h2 i { color: var(--primary-accent); margin-right: 4px; }
 
     .search-box { position: relative; margin-bottom: 14px; }
     .search-box i {
       position: absolute;
-      left: 14px;
+      left: 15px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
+      font-size: 0.9rem;
     }
-    .search-box input { padding-left: 40px; margin-bottom: 0; }
+    .search-box input { padding-left: 42px; margin-bottom: 0; border-radius: 14px; }
 
-    .filter-bar { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
     .filter-btn {
-      background: #222;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-muted);
       border: 1px solid var(--card-border);
       padding: 8px 16px;
-      border-radius: 20px;
+      border-radius: 999px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
       white-space: nowrap;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--primary-accent);
-      color: #000;
+    .filter-btn:hover { background: rgba(255, 255, 255, 0.09); color: var(--text-light); }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--primary-accent));
+      color: #111;
       font-weight: 700;
-      border-color: var(--primary-accent);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(212, 175, 98, 0.25);
     }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
     .stat-card {
-      background: #202020;
+      background: var(--surface-2);
       border: 1px solid var(--card-border);
       padding: 20px;
-      border-radius: 10px;
-      border-left: 4px solid var(--primary-accent);
+      border-radius: 18px;
+      border-left: 3px solid var(--primary-accent);
       cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
     }
-    .stat-card:hover { transform: translateY(-3px); border-color: var(--primary-accent); }
-    .stat-card h4 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
-    .stat-card p { font-size: 1.4rem; font-weight: bold; color: #fff; margin-top: 5px; }
-    .stat-card small { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--primary-accent); }
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-gold);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+    .stat-card h4 { font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card p { font-size: 1.45rem; font-weight: 800; color: #fff; margin-top: 6px; }
+    .stat-card small { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 0.74rem; color: var(--gold-bright); }
 
     .date-filter-box {
-      background: #202020;
+      background: var(--surface-2);
       border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 22px;
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
       display: flex;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
     }
-    .date-inputs { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; flex: 1; }
-    .date-inputs > div { min-width: 160px; flex: 1; max-width: 220px; }
-    .date-inputs label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+    .date-inputs { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; flex: 1; }
+    .date-inputs > div { min-width: 145px; flex: 1; max-width: 200px; }
+    .date-inputs label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
     .date-inputs input { margin-bottom: 0; }
 
     input, select, textarea {
-      background: #222;
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--card-border);
       color: #fff;
-      padding: 10px;
-      border-radius: 8px;
+      padding: 10px 13px;
+      border-radius: 12px;
       width: 100%;
       margin-bottom: 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
     }
-    label.field-label { font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-accent);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    select option { background: #18181f; color: #fff; }
+    label.field-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 5px; }
 
     .btn-add-cart {
-      background: var(--primary-accent);
-      color: #000;
+      background: linear-gradient(135deg, var(--gold-bright), var(--primary-accent));
+      color: #111;
       border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
       font-weight: 700;
       cursor: pointer;
       width: 100%;
-      transition: background 0.2s;
+      font-size: 0.88rem;
+      transition: transform 0.2s, filter 0.2s;
     }
-    .btn-add-cart:hover { background: var(--gold-hover); }
+    .btn-add-cart:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
     .btn-secondary {
-      background: #2b2b2b;
+      background: rgba(255, 255, 255, 0.05);
       color: var(--text-light);
       border: 1px solid var(--card-border);
-      padding: 10px 16px;
-      border-radius: 8px;
+      padding: 9px 14px;
+      border-radius: 11px;
       font-weight: 600;
+      font-size: 0.82rem;
       cursor: pointer;
+      transition: all 0.2s;
     }
-    .btn-secondary:hover { background: #383838; }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
 
     .btn-excel {
-      background: #1d6f42;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #fff;
       border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
+      padding: 10px 16px;
+      border-radius: 11px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.83rem;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      transition: transform 0.2s, filter 0.2s;
     }
-    .btn-excel:hover { background: #238850; }
+    .btn-excel:hover { transform: translateY(-1px); filter: brightness(1.07); }
 
     .btn-restock {
-      background: #2ecc71;
-      color: #000;
-      border: none;
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 6px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
+    .btn-restock:hover { background: var(--success); color: #091a12; }
     .btn-edit {
-      background: var(--primary-accent);
-      color: #000;
-      border: none;
+      background: rgba(212, 175, 98, 0.18);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 98, 0.35);
       padding: 6px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
+    .btn-edit:hover { background: var(--primary-accent); color: #111; }
     .btn-del {
-      background: var(--danger);
-      color: #fff;
-      border: none;
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
       padding: 6px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
+    .btn-del:hover { background: var(--danger); color: #fff; }
 
     .pagination-bar {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-top: 18px;
       flex-wrap: wrap;
     }
     .page-btn {
-      background: #222;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-light);
       border: 1px solid var(--card-border);
-      padding: 7px 14px;
-      border-radius: 8px;
+      padding: 7px 13px;
+      border-radius: 10px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
     }
     .page-btn.active, .page-btn:hover:not(:disabled) {
       background: var(--primary-accent);
-      color: #000;
-      border-color: var(--primary-accent);
+      color: #111;
+      border-color: transparent;
     }
-    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .pin-wrapper { position: relative; margin-bottom: 12px; }
     .pin-wrapper input { margin-bottom: 0; padding-right: 44px; }
     .pin-toggle-btn {
       position: absolute;
-      right: 10px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       background: transparent;
       border: none;
       color: var(--text-muted);
       cursor: pointer;
-      font-size: 1rem;
+      font-size: 0.95rem;
       padding: 4px;
     }
     .pin-toggle-btn:hover { color: var(--primary-accent); }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    table th, table td { border: 1px solid var(--card-border); padding: 12px; text-align: left; font-size: 0.88rem; }
-    table th { background: #222; color: var(--primary-accent); font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    table th, table td { border-bottom: 1px solid var(--card-border); padding: 11px 12px; text-align: left; font-size: 0.85rem; }
+    table th { background: rgba(255, 255, 255, 0.03); color: var(--gold-bright); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 
     .hidden { display: none !important; }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(5, 5, 8, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -301,14 +355,15 @@
       padding: 20px;
     }
     .modal-box {
-      background: var(--card-bg);
+      background: #17171d;
       border: 1px solid var(--card-border);
-      border-radius: 14px;
+      border-radius: 20px;
       padding: 24px;
       width: 100%;
       max-width: 720px;
       max-height: 90vh;
       overflow-y: auto;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
     }
     .modal-header {
       display: flex;
@@ -318,68 +373,73 @@
       padding-bottom: 12px;
       margin-bottom: 16px;
     }
-    .modal-header h3 { color: var(--primary-accent); font-size: 1.15rem; }
+    .modal-header h3 { color: var(--gold-bright); font-size: 1.08rem; font-weight: 700; }
     .modal-close {
-      background: #2a2a2a;
+      background: rgba(255, 255, 255, 0.06);
       color: #fff;
       border: none;
       width: 32px;
       height: 32px;
-      border-radius: 6px;
+      border-radius: 999px;
       cursor: pointer;
       font-size: 1rem;
     }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.14); }
 
     .upload-preview {
-      width: 72px;
-      height: 72px;
-      border-radius: 8px;
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
       object-fit: cover;
       border: 1px solid var(--card-border);
       background: #111;
     }
 
     .btn-map {
-      background: #252525;
-      color: var(--primary-accent);
-      border: 1px solid var(--primary-accent);
+      background: rgba(212, 175, 98, 0.12);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 98, 0.35);
       padding: 5px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       margin-top: 4px;
     }
-    .btn-map:hover { background: var(--primary-accent); color: #000; }
+    .btn-map:hover { background: var(--primary-accent); color: #111; }
 
     .link-forgot {
       background: none;
       border: none;
-      color: var(--primary-accent);
+      color: var(--gold-bright);
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-decoration: underline;
       margin-top: 12px;
       display: inline-block;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 12px 16px; }
+      .container { padding: 16px 14px; }
     }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="brand-logo-container">
-      <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Logo Moro Jodho Tobacco" class="brand-logo-img">
+    <a href="{{ route('home') }}" class="brand-logo-container">
+      <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Moro Jodho" class="brand-logo-img">
       <div class="brand-title">
-        <h1>Moro Jodho Tobacco — Pemilik</h1>
-        <p>Halaman Pengelolaan Toko &amp; Laporan Keuangan</p>
+        <h1>Moro Jodho &bull; Owner</h1>
       </div>
-    </div>
+    </a>
     <nav>
-      <a href="{{ route('pos.index') }}" target="_blank"><i class="fa-solid fa-store"></i> Buka Katalog &amp; Kasir</a>
-      <button onclick="logoutOwner()" id="btn-owner-logout" class="{{ ($currentUser['role'] ?? '') === 'owner' ? '' : 'hidden' }}" style="background: var(--danger);">
+      <a href="{{ route('pos.index') }}" target="_blank"><i class="fa-solid fa-store"></i> Katalog &amp; Kasir</a>
+      <button onclick="logoutOwner()" id="btn-owner-logout" class="{{ ($currentUser['role'] ?? '') === 'owner' ? '' : 'hidden' }}" style="background: rgba(248, 113, 113, 0.16); color: var(--danger); border-color: rgba(248, 113, 113, 0.35);">
         <i class="fa-solid fa-right-from-bracket"></i> Keluar
       </button>
     </nav>
@@ -388,22 +448,22 @@
   <div class="container">
 
     <!-- FORM MASUK OWNER -->
-    <div id="owner-login-card" class="card {{ ($currentUser['role'] ?? '') === 'owner' ? 'hidden' : '' }}" style="max-width: 420px; margin: 40px auto;">
-      <h2><i class="fa-solid fa-lock"></i> Masuk Halaman Pemilik</h2>
+    <div id="owner-login-card" class="card {{ ($currentUser['role'] ?? '') === 'owner' ? 'hidden' : '' }}" style="max-width: 400px; margin: 40px auto;">
+      <h2><i class="fa-solid fa-lock"></i> Masuk Owner</h2>
       <form onsubmit="handleOwnerLogin(event)">
-        <label class="field-label">Email Gmail Pemilik</label>
-        <input type="text" id="owner-username" placeholder="Masukkan Gmail Anda..." required autocomplete="username">
+        <label class="field-label">Gmail</label>
+        <input type="text" id="owner-username" placeholder="email@gmail.com" required autocomplete="username">
         <label class="field-label">Kata Sandi</label>
         <div class="pin-wrapper">
-          <input type="password" id="owner-password" placeholder="Masukkan kata sandi..." required autocomplete="current-password">
-          <button type="button" class="pin-toggle-btn" onclick="togglePin('owner-password', this)" title="Lihat / Sembunyikan Kata Sandi">
+          <input type="password" id="owner-password" placeholder="Kata sandi" required autocomplete="current-password">
+          <button type="button" class="pin-toggle-btn" onclick="togglePin('owner-password', this)" title="Lihat / Sembunyikan">
             <i class="fa-solid fa-eye"></i>
           </button>
         </div>
-        <button type="submit" class="btn-add-cart" style="margin-top: 10px;">Masuk Sekarang</button>
+        <button type="submit" class="btn-add-cart" style="margin-top: 6px;">Masuk</button>
       </form>
       <div style="text-align: center;">
-        <button type="button" class="link-forgot" onclick="openForgotModal()">Lupa kata sandi? Atur ulang lewat Gmail</button>
+        <button type="button" class="link-forgot" onclick="openForgotModal()">Lupa kata sandi?</button>
       </div>
     </div>
 
@@ -412,83 +472,75 @@
 
       <div class="stats-grid">
         <div class="stat-card" onclick="openDetailModal('omset')">
-          <h4>Total Omset Penjualan</h4>
+          <h4>Omset</h4>
           <p id="stat-omset">Rp 0</p>
-          <small><i class="fa-solid fa-magnifying-glass"></i> Klik untuk lihat rincian penjualan</small>
+          <small>Rincian <i class="fa-solid fa-arrow-right"></i></small>
         </div>
         <div class="stat-card" onclick="openDetailModal('kulakan')">
-          <h4>Total Pengeluaran Kulakan</h4>
+          <h4>Kulakan</h4>
           <p id="stat-beli">Rp 0</p>
-          <small><i class="fa-solid fa-magnifying-glass"></i> Klik untuk lihat rincian kulakan</small>
+          <small>Rincian <i class="fa-solid fa-arrow-right"></i></small>
         </div>
         <div class="stat-card" onclick="openDetailModal('profit')">
-          <h4>Perkiraan Keuntungan Bersih</h4>
+          <h4>Laba Bersih</h4>
           <p id="stat-profit">Rp 0</p>
-          <small><i class="fa-solid fa-magnifying-glass"></i> Klik untuk lihat rincian keuntungan</small>
+          <small>Rincian <i class="fa-solid fa-arrow-right"></i></small>
         </div>
       </div>
 
       <!-- SARING TANGGAL & UNDUH LAPORAN PILIHAN -->
-      <div class="date-filter-box" style="flex-direction:column; align-items:stretch; gap:14px;">
-        <div style="border-bottom:1px solid var(--card-border); padding-bottom:10px; display:flex; align-items:center; gap:8px; color:var(--primary-accent); font-weight:700; font-size:0.98rem;">
-          <i class="fa-solid fa-file-export"></i> Filter Periode &amp; Unduh File Laporan
+      <div class="date-filter-box">
+        <div class="date-inputs">
+          <div>
+            <label>Dari</label>
+            <input type="date" id="filter-start-date" onchange="applyDateFilter(true)">
+          </div>
+          <div>
+            <label>Sampai</label>
+            <input type="date" id="filter-end-date" onchange="applyDateFilter(true)">
+          </div>
+          <div style="flex:0 0 auto; max-width:none; min-width:auto; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-secondary" onclick="setQuickDateRange('today')">Hari Ini</button>
+            <button type="button" class="btn-secondary" onclick="setQuickDateRange('7days')">7 Hari</button>
+            <button type="button" class="btn-secondary" onclick="setQuickDateRange('month')">Bulan Ini</button>
+            <button type="button" class="btn-secondary" onclick="resetDateFilter()">Semua</button>
+          </div>
         </div>
-        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;">
-          <div class="date-inputs" style="align-items:flex-end;">
-            <div>
-              <label>Dari Tanggal (Laporan)</label>
-              <input type="date" id="filter-start-date" onchange="applyDateFilter(true)">
-            </div>
-            <div>
-              <label>Sampai Tanggal (Laporan)</label>
-              <input type="date" id="filter-end-date" onchange="applyDateFilter(true)">
-            </div>
-            <div style="flex:0 0 auto; max-width:none; min-width:auto; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="setQuickDateRange('today')">Hari Ini</button>
-              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="setQuickDateRange('7days')">7 Hari</button>
-              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="setQuickDateRange('month')">Bulan Ini</button>
-              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="resetDateFilter()">Semua</button>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
-            <div>
-              <label style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Pilih Jenis Laporan Unduhan</label>
-              <select id="export-section-select" onchange="updateExportHref()" style="margin-bottom:0; min-width:210px;">
-                <option value="all">Semua Laporan Lengkap</option>
-                <option value="penjualan">Laporan Penjualan &amp; Ringkasan</option>
-                <option value="kulakan">Laporan Riwayat Kulakan</option>
-                <option value="absensi">Laporan Jadwal &amp; Absensi</option>
-                <option value="keuangan">Ringkasan Keuangan Saja</option>
-              </select>
-            </div>
-            <a id="btn-export-excel" href="{{ route('owner.export') }}" class="btn-excel" style="white-space:nowrap;">
-              <i class="fa-solid fa-file-excel"></i> Unduh File Laporan
-            </a>
-          </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+          <select id="export-section-select" onchange="updateExportHref()" style="margin-bottom:0; min-width:170px; width:auto;">
+            <option value="all">Semua Laporan</option>
+            <option value="penjualan">Penjualan</option>
+            <option value="kulakan">Kulakan</option>
+            <option value="absensi">Absensi</option>
+            <option value="keuangan">Keuangan</option>
+          </select>
+          <a id="btn-export-excel" href="{{ route('owner.export') }}" class="btn-excel" style="white-space:nowrap;">
+            <i class="fa-solid fa-file-excel"></i> Export
+          </a>
         </div>
       </div>
 
-      <!-- TAB MENU OWNER (KULAKAN & ABSENSI TERPISAH, SEMUA MENU DI ATAS) -->
+      <!-- TAB MENU OWNER -->
       <div class="filter-bar">
-        <button class="filter-btn active" onclick="switchOwnerTab('produk', this)"><i class="fa-solid fa-boxes-stacked"></i> Kelola Produk</button>
-        <button class="filter-btn" onclick="switchOwnerTab('kulakan', this)"><i class="fa-solid fa-truck-ramp-box"></i> Riwayat Kulakan</button>
-        <button class="filter-btn" onclick="switchOwnerTab('penjualan', this)"><i class="fa-solid fa-receipt"></i> Laporan Penjualan</button>
-        <button class="filter-btn" onclick="switchOwnerTab('absensi', this)"><i class="fa-solid fa-clipboard-user"></i> Absensi &amp; Lokasi Kasir</button>
-        <button class="filter-btn" onclick="switchOwnerTab('kodekasir', this)"><i class="fa-solid fa-key"></i> Kode Kasir &amp; Akun</button>
+        <button class="filter-btn active" onclick="switchOwnerTab('produk', this)"><i class="fa-solid fa-boxes-stacked"></i> Produk</button>
+        <button class="filter-btn" onclick="switchOwnerTab('kulakan', this)"><i class="fa-solid fa-truck-ramp-box"></i> Kulakan</button>
+        <button class="filter-btn" onclick="switchOwnerTab('penjualan', this)"><i class="fa-solid fa-receipt"></i> Penjualan</button>
+        <button class="filter-btn" onclick="switchOwnerTab('absensi', this)"><i class="fa-solid fa-clipboard-user"></i> Absensi</button>
+        <button class="filter-btn" onclick="switchOwnerTab('kodekasir', this)"><i class="fa-solid fa-key"></i> Pengaturan</button>
       </div>
 
       <!-- TAB 1: KELOLA PRODUK -->
       <div id="owner-tab-produk">
         <div class="card">
-          <h2><i class="fa-solid fa-plus-circle"></i> Tambah Barang Baru &amp; Catat Kulakan</h2>
+          <h2><i class="fa-solid fa-plus-circle"></i> Tambah Produk</h2>
           <form onsubmit="simpanProduk(event)">
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-              <div style="flex: 2; min-width: 220px;">
+              <div style="flex: 2; min-width: 210px;">
                 <label class="field-label">Nama Barang</label>
-                <input type="text" id="prod-nama" placeholder="Contoh: Tembakau Mole Madu" required>
+                <input type="text" id="prod-nama" placeholder="Tembakau Mole Madu" required>
               </div>
-              <div style="flex: 1; min-width: 160px;">
-                <label class="field-label">Jenis Barang</label>
+              <div style="flex: 1; min-width: 155px;">
+                <label class="field-label">Kategori</label>
                 <select id="prod-kategori" onchange="syncUnitByCategory('prod')">
                   <option value="tembakau original">Tembakau Original</option>
                   <option value="tembakau flavor">Tembakau Flavor</option>
@@ -501,8 +553,8 @@
                   <option value="dll">Dll</option>
                 </select>
               </div>
-              <div style="flex: 1; min-width: 130px;">
-                <label class="field-label">Satuan Stok</label>
+              <div style="flex: 1; min-width: 120px;">
+                <label class="field-label">Satuan</label>
                 <select id="prod-satuan">
                   <option value="gram">gram</option>
                   <option value="bungkus">bungkus</option>
@@ -513,53 +565,53 @@
             </div>
 
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-              <div style="flex: 1; min-width: 150px;">
-                <label class="field-label" id="prod-stok-label">Jumlah Stok Beli (gram)</label>
-                <input type="number" id="prod-stok" min="1" placeholder="Contoh: 1000" required>
+              <div style="flex: 1; min-width: 140px;">
+                <label class="field-label" id="prod-stok-label">Stok Awal (gram)</label>
+                <input type="number" id="prod-stok" min="1" placeholder="1000" required>
               </div>
-              <div style="flex: 1; min-width: 170px;">
-                <label class="field-label" id="prod-beli-label">Harga Modal (Per Ons / 100g)</label>
-                <input type="text" inputmode="numeric" id="prod-hargabeli" placeholder="Contoh: 45.000" required oninput="formatRibuanInput(this)">
+              <div style="flex: 1; min-width: 160px;">
+                <label class="field-label" id="prod-beli-label">Modal (1 Ons / 100g)</label>
+                <input type="text" inputmode="numeric" id="prod-hargabeli" placeholder="45.000" required oninput="formatRibuanInput(this)">
               </div>
-              <div style="flex: 1; min-width: 170px;">
-                <label class="field-label" id="prod-jual-label">Harga Jual 1 Ons (100g)</label>
-                <input type="text" inputmode="numeric" id="prod-hargajual" placeholder="Isi manual, mis: 70.000" required oninput="formatRibuanInput(this)">
+              <div style="flex: 1; min-width: 160px;">
+                <label class="field-label" id="prod-jual-label">Jual 1 Ons (100g)</label>
+                <input type="text" inputmode="numeric" id="prod-hargajual" placeholder="70.000" required oninput="formatRibuanInput(this)">
               </div>
-              <div style="flex: 1; min-width: 170px;" id="prod-half-ons-wrap">
-                <label class="field-label">Harga Jual 1/2 Ons (50g)</label>
-                <input type="text" inputmode="numeric" id="prod-hargasetengah" placeholder="Isi manual, mis: 35.000" oninput="formatRibuanInput(this)">
+              <div style="flex: 1; min-width: 160px;" id="prod-half-ons-wrap">
+                <label class="field-label">Jual 1/2 Ons (50g)</label>
+                <input type="text" inputmode="numeric" id="prod-hargasetengah" placeholder="35.000" oninput="formatRibuanInput(this)">
               </div>
             </div>
 
             <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
-              <img id="add-preview" src="{{ asset('assets/logo-icon.jpg') }}" alt="Pratinjau Gambar" class="upload-preview">
+              <img id="add-preview" src="{{ asset('assets/logo-icon.jpg') }}" alt="Pratinjau" class="upload-preview">
               <div style="flex: 1; min-width: 220px;">
-                <label class="field-label">Foto Produk (Pilih dari Galeri atau Ambil Foto Langsung)</label>
+                <label class="field-label">Foto Produk</label>
                 <input type="file" id="prod-gambar" accept="image/*" capture="environment" style="margin-bottom: 0;" onchange="previewFile(this, 'add-preview')">
               </div>
             </div>
-            <button type="submit" class="btn-add-cart">Simpan Barang Baru &amp; Catat Kulakan</button>
+            <button type="submit" class="btn-add-cart">Simpan Produk</button>
           </form>
         </div>
 
         <div class="card">
-          <h2><i class="fa-solid fa-list"></i> Daftar Produk Toko</h2>
+          <h2><i class="fa-solid fa-list"></i> Daftar Produk</h2>
 
           <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="owner-prod-search" placeholder="Cari nama barang atau jenis barang..." oninput="ownerProdPage=1; renderOwnerProdukTable();">
+            <input type="text" id="owner-prod-search" placeholder="Cari produk..." oninput="ownerProdPage=1; renderOwnerProdukTable();">
           </div>
 
           <div style="overflow-x: auto;">
             <table>
               <thead>
                 <tr>
-                  <th>Gambar</th>
-                  <th>Nama Barang</th>
+                  <th>Foto</th>
+                  <th>Nama</th>
                   <th>Kategori</th>
                   <th>Stok</th>
-                  <th>Harga Modal</th>
-                  <th>Harga Jual</th>
+                  <th>Modal</th>
+                  <th>Jual</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -572,16 +624,16 @@
 
       <!-- TAB 2: RIWAYAT KULAKAN -->
       <div id="owner-tab-kulakan" class="card hidden">
-        <h2><i class="fa-solid fa-truck-ramp-box"></i> Riwayat Kulakan Barang</h2>
+        <h2><i class="fa-solid fa-truck-ramp-box"></i> Riwayat Kulakan</h2>
         <div style="overflow-x: auto;">
           <table>
             <thead>
               <tr>
                 <th>Tanggal</th>
-                <th>Nama Barang</th>
-                <th>Jumlah Masuk</th>
-                <th>Harga Modal</th>
-                <th>Total Pengeluaran</th>
+                <th>Barang</th>
+                <th>Jumlah</th>
+                <th>Modal</th>
+                <th>Total</th>
                 <th>Catatan</th>
                 <th>Aksi</th>
               </tr>
@@ -593,20 +645,20 @@
 
       <!-- TAB 3: LAPORAN PENJUALAN -->
       <div id="owner-tab-penjualan" class="card hidden">
-        <h2><i class="fa-solid fa-receipt"></i> Laporan Penjualan Toko</h2>
-        <div id="owner-penjualan-summary" style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px;"></div>
+        <h2><i class="fa-solid fa-receipt"></i> Laporan Penjualan</h2>
+        <div id="owner-penjualan-summary" style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;"></div>
         <div style="overflow-x: auto;">
           <table>
             <thead>
               <tr>
-                <th>Nomor Nota</th>
+                <th>No. Nota</th>
                 <th>Waktu</th>
                 <th>Kasir</th>
                 <th>Metode</th>
-                <th>Barang Dibeli</th>
-                <th>Total Tagihan</th>
-                <th>Uang Bayar</th>
-                <th>Kembalian</th>
+                <th>Item</th>
+                <th>Total</th>
+                <th>Bayar</th>
+                <th>Kembali</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -617,26 +669,24 @@
 
       <!-- TAB 4: ABSENSI & JADWAL KASIR -->
       <div id="owner-tab-absensi" class="card hidden">
-        <h2>
-          <span><i class="fa-solid fa-clipboard-user"></i> Riwayat Jadwal &amp; Absensi Kasir</span>
-        </h2>
+        <h2><i class="fa-solid fa-clipboard-user"></i> Absensi Kasir</h2>
         <div class="date-filter-box" style="margin-bottom:16px;">
           <div class="date-inputs">
             <div>
-              <label>Jadwal Dari Tanggal</label>
+              <label>Dari</label>
               <input type="date" id="absensi-start-date" onchange="renderOwnerAbsensi()">
             </div>
             <div>
-              <label>Jadwal Sampai Tanggal</label>
+              <label>Sampai</label>
               <input type="date" id="absensi-end-date" onchange="renderOwnerAbsensi()">
             </div>
             <div style="min-width:auto; flex:0;">
-              <button type="button" class="btn-secondary" onclick="resetAbsensiFilter()">Semua Jadwal</button>
+              <button type="button" class="btn-secondary" onclick="resetAbsensiFilter()">Semua</button>
             </div>
           </div>
           <div>
             <a id="btn-export-absensi" href="{{ route('owner.export', ['section' => 'absensi']) }}" class="btn-excel">
-              <i class="fa-solid fa-file-excel"></i> Unduh Jadwal (.xls)
+              <i class="fa-solid fa-file-excel"></i> Export (.xls)
             </a>
           </div>
         </div>
@@ -645,10 +695,10 @@
             <thead>
               <tr>
                 <th>Waktu</th>
-                <th>Nama Kasir</th>
-                <th>Jam Kerja / Shift</th>
+                <th>Kasir</th>
+                <th>Shift</th>
                 <th>Status</th>
-                <th>Lokasi &amp; Peta</th>
+                <th>Lokasi</th>
                 <th>Catatan</th>
                 <th>Aksi</th>
               </tr>
@@ -661,61 +711,55 @@
       <!-- TAB 5: PENGATURAN KODE KASIR & AKUN PEMILIK -->
       <div id="owner-tab-kodekasir" class="hidden">
         <div class="card">
-          <h2><i class="fa-solid fa-key"></i> Pengaturan Kode Masuk Kasir</h2>
-          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
-            Kode khusus ini dibuat oleh Pemilik Toko dan diberikan kepada staf kasir agar tidak sembarang orang bisa masuk ke halaman Kasir.
-          </p>
-          <form onsubmit="simpanKodeKasir(event)" style="max-width: 420px;">
-            <label class="field-label">Kode Masuk Kasir Saat Ini / Baru</label>
+          <h2><i class="fa-solid fa-key"></i> Kode Kasir</h2>
+          <form onsubmit="simpanKodeKasir(event)" style="max-width: 400px;">
+            <label class="field-label">Kode Masuk Kasir (min. 4 karakter)</label>
             <div class="pin-wrapper">
-              <input type="password" id="setting-kasir-code" minlength="4" placeholder="Minimal 4 karakter..." required>
-              <button type="button" class="pin-toggle-btn" onclick="togglePin('setting-kasir-code', this)" title="Lihat / Sembunyikan Kode">
+              <input type="password" id="setting-kasir-code" minlength="4" placeholder="Kode baru..." required>
+              <button type="button" class="pin-toggle-btn" onclick="togglePin('setting-kasir-code', this)" title="Lihat / Sembunyikan">
                 <i class="fa-solid fa-eye"></i>
               </button>
             </div>
-            <button type="submit" class="btn-add-cart" style="margin-top: 8px;">Simpan Kode Kasir</button>
+            <button type="submit" class="btn-add-cart" style="margin-top: 6px;">Simpan Kode</button>
           </form>
         </div>
 
         <div class="card">
-          <h2><i class="fa-solid fa-user-shield"></i> Pengaturan Akun Gmail &amp; Kata Sandi Pemilik</h2>
-          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
-            Email Gmail ini juga digunakan untuk menerima pemberitahuan otomatis apabila ada stok barang yang habis.
-          </p>
-          <form onsubmit="simpanAkunOwner(event)" style="max-width: 420px;">
-            <label class="field-label">Email Gmail Pemilik</label>
+          <h2><i class="fa-solid fa-user-shield"></i> Akun Owner</h2>
+          <form onsubmit="simpanAkunOwner(event)" style="max-width: 400px;">
+            <label class="field-label">Gmail (notifikasi stok habis)</label>
             <input type="email" id="setting-owner-email" placeholder="nama@gmail.com" required>
-            <label class="field-label">Kata Sandi Baru (Kosongkan jika tidak ingin mengubah)</label>
+            <label class="field-label">Kata Sandi Baru (opsional)</label>
             <div class="pin-wrapper">
-              <input type="password" id="setting-owner-password" minlength="8" placeholder="Minimal 8 karakter...">
-              <button type="button" class="pin-toggle-btn" onclick="togglePin('setting-owner-password', this)" title="Lihat / Sembunyikan Kata Sandi">
+              <input type="password" id="setting-owner-password" minlength="8" placeholder="Min. 8 karakter">
+              <button type="button" class="pin-toggle-btn" onclick="togglePin('setting-owner-password', this)" title="Lihat / Sembunyikan">
                 <i class="fa-solid fa-eye"></i>
               </button>
             </div>
-            <button type="submit" class="btn-add-cart" style="margin-top: 8px;">Simpan Perubahan Akun</button>
+            <button type="submit" class="btn-add-cart" style="margin-top: 6px;">Simpan Akun</button>
           </form>
         </div>
       </div>
 
       <!-- DIAGRAM KEUANGAN (DI BAWAH) -->
       <div class="card">
-        <h2><i class="fa-solid fa-chart-column"></i> Diagram Ringkasan Keuangan Toko</h2>
+        <h2><i class="fa-solid fa-chart-column"></i> Grafik Keuangan</h2>
         <div class="date-filter-box" style="margin-bottom:16px;">
           <div class="date-inputs">
             <div>
-              <label>Diagram Dari Tanggal</label>
+              <label>Dari</label>
               <input type="date" id="chart-start-date" onchange="renderOwnerChartFromFilter()">
             </div>
             <div>
-              <label>Diagram Sampai Tanggal</label>
+              <label>Sampai</label>
               <input type="date" id="chart-end-date" onchange="renderOwnerChartFromFilter()">
             </div>
             <div style="min-width:auto; flex:0;">
-              <button type="button" class="btn-secondary" onclick="resetChartFilter()">Semua Tanggal</button>
+              <button type="button" class="btn-secondary" onclick="resetChartFilter()">Semua</button>
             </div>
           </div>
         </div>
-        <div style="height: 300px; position: relative;">
+        <div style="height: 290px; position: relative;">
           <canvas id="financialChart"></canvas>
         </div>
       </div>
@@ -725,34 +769,34 @@
 
   <!-- MODAL LUPA KATA SANDI (LEWAT GMAIL) -->
   <div id="modal-forgot-password" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width: 450px;">
+    <div class="modal-box" style="max-width: 420px;">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-envelope"></i> Atur Ulang Kata Sandi</h3>
+        <h3><i class="fa-solid fa-envelope"></i> Reset Kata Sandi</h3>
         <button class="modal-close" onclick="closeForgotModal()">&times;</button>
       </div>
       <div id="forgot-step-1">
-        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
-          Masukkan alamat Gmail yang terdaftar pada akun Pemilik. Kami akan mengirimkan kode 6 digit ke Gmail Anda.
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
+          Kode 6 digit akan dikirim ke Gmail terdaftar.
         </p>
         <form onsubmit="kirimKodeReset(event)">
-          <label class="field-label">Email Gmail Terdaftar</label>
+          <label class="field-label">Gmail</label>
           <input type="email" id="forgot-email" placeholder="contoh@gmail.com" required>
-          <button type="submit" class="btn-add-cart">Kirim Kode ke Gmail</button>
+          <button type="submit" class="btn-add-cart">Kirim Kode</button>
         </form>
       </div>
       <div id="forgot-step-2" class="hidden">
-        <p style="font-size: 0.88rem; color: var(--success); margin-bottom: 12px;" id="forgot-info-msg"></p>
+        <p style="font-size: 0.84rem; color: var(--success); margin-bottom: 12px;" id="forgot-info-msg"></p>
         <form onsubmit="simpanPasswordBaru(event)">
-          <label class="field-label">Kode 6 Digit dari Gmail</label>
-          <input type="text" id="reset-code" maxlength="6" placeholder="Contoh: 123456" required>
-          <label class="field-label">Kata Sandi Baru (Minimal 8 karakter)</label>
+          <label class="field-label">Kode 6 Digit</label>
+          <input type="text" id="reset-code" maxlength="6" placeholder="123456" required>
+          <label class="field-label">Kata Sandi Baru (min. 8 karakter)</label>
           <div class="pin-wrapper">
-            <input type="password" id="reset-new-password" minlength="8" placeholder="Buat kata sandi baru yang kuat..." required>
+            <input type="password" id="reset-new-password" minlength="8" placeholder="Kata sandi baru" required>
             <button type="button" class="pin-toggle-btn" onclick="togglePin('reset-new-password', this)">
               <i class="fa-solid fa-eye"></i>
             </button>
           </div>
-          <button type="submit" class="btn-add-cart" style="margin-top: 8px;">Simpan Kata Sandi Baru</button>
+          <button type="submit" class="btn-add-cart" style="margin-top: 8px;">Simpan</button>
         </form>
       </div>
     </div>
@@ -760,16 +804,16 @@
 
   <!-- MODAL PETA LOKASI ABSENSI -->
   <div id="modal-peta-lokasi" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width: 680px;">
+    <div class="modal-box" style="max-width: 660px;">
       <div class="modal-header">
-        <h3 id="map-modal-title"><i class="fa-solid fa-map-location-dot"></i> Lokasi Absensi Kasir</h3>
+        <h3 id="map-modal-title"><i class="fa-solid fa-map-location-dot"></i> Lokasi Absensi</h3>
         <button class="modal-close" onclick="closeMapModal()">&times;</button>
       </div>
-      <p id="map-modal-info" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;"></p>
-      <iframe id="map-modal-iframe" style="width:100%; height:360px; border:1px solid var(--card-border); border-radius:10px;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <p id="map-modal-info" style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;"></p>
+      <iframe id="map-modal-iframe" style="width:100%; height:340px; border:1px solid var(--card-border); border-radius:12px;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       <div style="margin-top: 14px; text-align: right;">
-        <a id="map-modal-external" href="#" target="_blank" class="btn-excel" style="background: var(--primary-accent); color: #000;">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka di Google Maps
+        <a id="map-modal-external" href="#" target="_blank" class="btn-excel" style="background: var(--primary-accent); color: #111;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Google Maps
         </a>
       </div>
     </div>
@@ -777,21 +821,21 @@
 
   <!-- MODAL KULAKAN / RESTOCK BARANG LAMA -->
   <div id="modal-restock" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width: 460px;">
+    <div class="modal-box" style="max-width: 440px;">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-boxes-packing"></i> Kulakan / Tambah Stok</h3>
+        <h3><i class="fa-solid fa-boxes-packing"></i> Tambah Stok</h3>
         <button class="modal-close" onclick="closeRestockModal()">&times;</button>
       </div>
       <form onsubmit="submitRestock(event)">
         <input type="hidden" id="restock-id">
-        <p id="restock-nama" style="font-weight: 700; font-size: 1.05rem; margin-bottom: 12px; color: #fff;"></p>
-        <label class="field-label" id="restock-jumlah-label">Jumlah Tambah Stok</label>
+        <p id="restock-nama" style="font-weight: 700; font-size: 1rem; margin-bottom: 12px; color: #fff;"></p>
+        <label class="field-label" id="restock-jumlah-label">Jumlah Tambah</label>
         <input type="number" id="restock-jumlah" min="1" required>
-        <label class="field-label" id="restock-harga-label">Harga Modal Baru</label>
+        <label class="field-label" id="restock-harga-label">Harga Modal</label>
         <input type="text" inputmode="numeric" id="restock-harga" required oninput="formatRibuanInput(this)">
-        <label class="field-label">Catatan (Opsional)</label>
-        <input type="text" id="restock-catatan" placeholder="Contoh: Kulakan dari distributor Semarang">
-        <button type="submit" class="btn-add-cart">Simpan &amp; Tambah Stok</button>
+        <label class="field-label">Catatan (opsional)</label>
+        <input type="text" id="restock-catatan" placeholder="Distributor...">
+        <button type="submit" class="btn-add-cart">Simpan Stok</button>
       </form>
     </div>
   </div>
@@ -800,16 +844,16 @@
   <div id="modal-edit-produk" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Data Produk</h3>
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Produk</h3>
         <button class="modal-close" onclick="closeEditModal()">&times;</button>
       </div>
       <form onsubmit="submitEditProduk(event)">
         <input type="hidden" id="edit-id">
-        <label class="field-label">Nama Barang</label>
+        <label class="field-label">Nama</label>
         <input type="text" id="edit-nama" required>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <div style="flex: 1; min-width: 160px;">
+          <div style="flex: 1; min-width: 155px;">
             <label class="field-label">Kategori</label>
             <select id="edit-kategori" onchange="syncUnitByCategory('edit')">
               <option value="tembakau original">Tembakau Original</option>
@@ -823,7 +867,7 @@
               <option value="dll">Dll</option>
             </select>
           </div>
-          <div style="flex: 1; min-width: 140px;">
+          <div style="flex: 1; min-width: 130px;">
             <label class="field-label">Satuan</label>
             <select id="edit-satuan">
               <option value="gram">gram</option>
@@ -835,20 +879,20 @@
         </div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <div style="flex: 1; min-width: 120px;">
+          <div style="flex: 1; min-width: 110px;">
             <label class="field-label" id="edit-stok-label">Stok</label>
             <input type="number" id="edit-stok" min="0" required>
           </div>
-          <div style="flex: 1; min-width: 140px;">
-            <label class="field-label" id="edit-beli-label">Harga Modal</label>
+          <div style="flex: 1; min-width: 130px;">
+            <label class="field-label" id="edit-beli-label">Modal</label>
             <input type="text" inputmode="numeric" id="edit-hargabeli" required oninput="formatRibuanInput(this)">
           </div>
-          <div style="flex: 1; min-width: 140px;">
-            <label class="field-label" id="edit-jual-label">Harga Jual 1 Ons</label>
+          <div style="flex: 1; min-width: 130px;">
+            <label class="field-label" id="edit-jual-label">Jual 1 Ons</label>
             <input type="text" inputmode="numeric" id="edit-hargajual" required oninput="formatRibuanInput(this)">
           </div>
-          <div style="flex: 1; min-width: 140px;" id="edit-half-ons-wrap">
-            <label class="field-label">Harga Jual 1/2 Ons (50g)</label>
+          <div style="flex: 1; min-width: 130px;" id="edit-half-ons-wrap">
+            <label class="field-label">Jual 1/2 Ons</label>
             <input type="text" inputmode="numeric" id="edit-hargasetengah" oninput="formatRibuanInput(this)">
           </div>
         </div>
@@ -856,33 +900,33 @@
         <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 16px;">
           <img id="edit-preview" src="{{ asset('assets/logo-icon.jpg') }}" alt="Foto Produk" class="upload-preview">
           <div style="flex: 1; min-width: 220px;">
-            <label class="field-label">Ganti Foto Produk (Galeri atau Kamera)</label>
+            <label class="field-label">Ganti Foto</label>
             <input type="file" id="edit-gambar" accept="image/*" capture="environment" style="margin-bottom: 0;" onchange="previewFile(this, 'edit-preview')">
           </div>
         </div>
 
-        <button type="submit" class="btn-add-cart">Simpan Perubahan</button>
+        <button type="submit" class="btn-add-cart">Simpan</button>
       </form>
     </div>
   </div>
 
   <!-- MODAL EDIT KULAKAN (OWNER) -->
   <div id="modal-edit-kulakan" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:460px;">
+    <div class="modal-box" style="max-width:440px;">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-truck-ramp-box"></i> Edit Riwayat Kulakan</h3>
+        <h3><i class="fa-solid fa-truck-ramp-box"></i> Edit Kulakan</h3>
         <button class="modal-close" onclick="closeEditKulakanModal()">&times;</button>
       </div>
       <form onsubmit="submitEditKulakan(event)">
         <input type="hidden" id="edit-kulakan-id">
         <p id="edit-kulakan-nama" style="font-weight:700; color:#fff; margin-bottom:12px;"></p>
-        <label class="field-label" id="edit-kulakan-jumlah-label">Jumlah Masuk</label>
+        <label class="field-label" id="edit-kulakan-jumlah-label">Jumlah</label>
         <input type="number" id="edit-kulakan-jumlah" min="1" required>
-        <label class="field-label" id="edit-kulakan-harga-label">Harga Modal (Rp)</label>
+        <label class="field-label" id="edit-kulakan-harga-label">Modal (Rp)</label>
         <input type="text" inputmode="numeric" id="edit-kulakan-harga" required oninput="formatRibuanInput(this)">
         <label class="field-label">Catatan</label>
-        <input type="text" id="edit-kulakan-catatan" placeholder="Catatan kulakan...">
-        <button type="submit" class="btn-add-cart">Simpan Perubahan Kulakan</button>
+        <input type="text" id="edit-kulakan-catatan" placeholder="Catatan...">
+        <button type="submit" class="btn-add-cart">Simpan</button>
       </form>
     </div>
   </div>
@@ -891,7 +935,7 @@
   <div id="modal-edit-penjualan" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Riwayat Penjualan</h3>
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Penjualan</h3>
         <button class="modal-close" onclick="closeEditPenjualanModal()">&times;</button>
       </div>
       <form onsubmit="submitEditPenjualan(event)">
@@ -899,59 +943,59 @@
         <p id="edit-trx-kode" style="font-weight:700; color:#fff; margin-bottom:12px;"></p>
         <div style="display:flex; gap:12px; flex-wrap:wrap;">
           <div style="flex:1; min-width:160px;">
-            <label class="field-label">Nama Kasir</label>
+            <label class="field-label">Kasir</label>
             <input type="text" id="edit-trx-kasir" required>
           </div>
           <div style="flex:1; min-width:160px;">
-            <label class="field-label">Waktu Transaksi</label>
+            <label class="field-label">Waktu</label>
             <input type="text" id="edit-trx-waktu" required>
           </div>
         </div>
-        <label class="field-label">Metode Pembayaran</label>
+        <label class="field-label">Metode</label>
         <select id="edit-trx-metode" onchange="toggleEditTrxBayar()">
           <option value="Cash">Cash</option>
           <option value="QRIS">QRIS</option>
         </select>
-        <label class="field-label">Rincian Barang (Jumlah &amp; Harga Satuan)</label>
+        <label class="field-label">Item</label>
         <div id="edit-trx-items" style="margin-bottom:12px;"></div>
-        <p style="font-weight:bold; margin-bottom:10px;">Total Tagihan: <span id="edit-trx-total" style="color:var(--primary-accent);">Rp 0</span></p>
+        <p style="font-weight:bold; margin-bottom:10px;">Total: <span id="edit-trx-total" style="color:var(--gold-bright);">Rp 0</span></p>
         <div id="edit-trx-bayar-wrap">
-          <label class="field-label">Uang Bayar (Rp)</label>
+          <label class="field-label">Bayar (Rp)</label>
           <input type="text" inputmode="numeric" id="edit-trx-bayar" oninput="formatRibuanInput(this)">
         </div>
-        <button type="submit" class="btn-add-cart">Simpan Perubahan Penjualan</button>
+        <button type="submit" class="btn-add-cart">Simpan</button>
       </form>
     </div>
   </div>
 
   <!-- MODAL EDIT ABSENSI (OWNER) -->
   <div id="modal-edit-absensi" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:480px;">
+    <div class="modal-box" style="max-width:440px;">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-user-clock"></i> Edit Data Absensi Kasir</h3>
+        <h3><i class="fa-solid fa-user-clock"></i> Edit Absensi</h3>
         <button class="modal-close" onclick="closeEditAbsensiModal()">&times;</button>
       </div>
       <form onsubmit="submitEditAbsensi(event)">
         <input type="hidden" id="edit-absen-id">
-        <label class="field-label">Nama Kasir</label>
+        <label class="field-label">Kasir</label>
         <input type="text" id="edit-absen-karyawan" required>
-        <label class="field-label">Jam Kerja / Shift</label>
+        <label class="field-label">Shift</label>
         <select id="edit-absen-shift" required>
           <option value="Shift 1 (09:00 - 12:00)">Shift 1 (09:00 - 12:00)</option>
           <option value="Shift 2 (12:00 - 21:00)">Shift 2 (12:00 - 21:00)</option>
-          <option value="Full Day / Lembur (09:00 - 21:00)">Full Day / Lembur (09:00 - 21:00)</option>
+          <option value="Full Day / Lembur (09:00 - 21:00)">Full Day (09:00 - 21:00)</option>
         </select>
-        <label class="field-label">Status Absensi</label>
+        <label class="field-label">Status</label>
         <select id="edit-absen-status" required>
           <option value="Hadir">Hadir</option>
           <option value="Izin">Izin</option>
           <option value="Sakit">Sakit</option>
         </select>
-        <label class="field-label">Waktu Absensi</label>
+        <label class="field-label">Waktu</label>
         <input type="text" id="edit-absen-waktu" required>
         <label class="field-label">Catatan</label>
-        <input type="text" id="edit-absen-catatan" placeholder="Catatan absensi...">
-        <button type="submit" class="btn-add-cart">Simpan Perubahan Absensi</button>
+        <input type="text" id="edit-absen-catatan" placeholder="Catatan...">
+        <button type="submit" class="btn-add-cart">Simpan</button>
       </form>
     </div>
   </div>

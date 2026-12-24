@@ -19,21 +19,20 @@ class PosTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Moro Jodho Tobacco');
-        $response->assertSee('Menyediakan tembakau racik, original, flavor, racik rokok, alat linting, dll.');
-        $response->assertSee('Tembakau Original');
-        $response->assertSee('Tembakau Flavor');
-        $response->assertSee('Tembakau Racik Rokok');
+        $response->assertSee('Tembakau Racik');
+        $response->assertSee('Original');
+        $response->assertSee('Flavor');
+        $response->assertSee('Racik Rokok');
         $response->assertSee('Alat Linting');
         $response->assertSee('Filter');
         $response->assertSee('Papir');
         $response->assertSee('Cengkeh');
         $response->assertSee('Aksesoris');
         $response->assertSee('Dll');
-        $response->assertSee('Riwayat Penjualan Hari Ini');
-        $response->assertSee('Buka - Tutup');
-        $response->assertSee('Sabang sampai Merauke');
+        $response->assertSee('Penjualan Hari Ini');
+        $response->assertSee('Peta Rasa Nusantara');
         $response->assertSee('Tembakau Gayo');
-        $response->assertSee('Tembakau Lembah Baliem');
+        $response->assertSee('Lembah Baliem');
         $response->assertSee('QRIS');
         $response->assertSee('Beli Bebas');
     }
@@ -44,13 +43,13 @@ class PosTest extends TestCase
 
         $page = $this->get('/owner');
         $page->assertStatus(200)
-            ->assertSee('Moro Jodho Tobacco')
-            ->assertSee('Email Gmail Pemilik')
+            ->assertSee('Moro Jodho')
+            ->assertSee('Gmail')
             ->assertSee('Riwayat Kulakan')
-            ->assertSee('Diagram Dari Tanggal')
-            ->assertSee('Jadwal Dari Tanggal')
-            ->assertSee('Pilih Jenis Laporan Unduhan')
-            ->assertSee('Unduh File Laporan')
+            ->assertSee('Grafik Keuangan')
+            ->assertSee('Absensi Kasir')
+            ->assertSee('Semua Laporan')
+            ->assertSee('Export')
             ->assertSee('Tembakau Original')
             ->assertSee('Tembakau Flavor')
             ->assertSee('Tembakau Racik Rokok')

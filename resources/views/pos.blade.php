@@ -4,422 +4,484 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Moro Jodho Tobacco - Katalog &amp; Kasir</title>
+  <title>Moro Jodho Tobacco</title>
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/logo-icon.jpg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     :root {
-      --primary: #1e1e1e;
-      --primary-accent: #c6a052;
-      --gold-hover: #e5b95f;
-      --bg-dark: #121212;
-      --card-bg: #1a1a1a;
-      --card-border: #2a2a2a;
-      --text-light: #f0f0f0;
-      --text-muted: #a0a0a0;
-      --success: #2ecc71;
-      --danger: #e74c3c;
+      --primary-accent: #d4af62;
+      --gold-bright: #f0cc7c;
+      --bg-dark: #0b0b0e;
+      --card-bg: rgba(22, 22, 28, 0.85);
+      --surface-2: rgba(32, 32, 40, 0.72);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 98, 0.32);
+      --text-light: #f5f5f7;
+      --text-muted: #9898a6;
+      --success: #34d399;
+      --danger: #f87171;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-light); line-height: 1.6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(212, 175, 98, 0.1), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(52, 211, 153, 0.05), transparent 35%);
+      color: var(--text-light);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
 
     header {
-      background: rgba(26, 26, 26, 0.95);
-      backdrop-filter: blur(10px);
+      background: rgba(13, 13, 17, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--card-border);
-      padding: 12px 30px;
+      padding: 12px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
       z-index: 1000;
+      gap: 12px;
     }
 
-    .brand-logo-container { display: flex; align-items: center; gap: 14px; }
+    .brand-logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
     .brand-logo-img {
-      width: 48px;
-      height: 48px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid var(--primary-accent);
+      box-shadow: 0 0 16px rgba(212, 175, 98, 0.25);
     }
     .brand-title h1 {
-      font-size: 1.25rem;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
       font-weight: 800;
-      color: var(--primary-accent);
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      color: var(--gold-bright);
+      letter-spacing: 0.4px;
     }
-    .brand-title p { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.5px; }
 
-    nav { display: flex; gap: 10px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
     nav button {
-      background: #252525;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-light);
       border: 1px solid var(--card-border);
-      padding: 8px 18px;
-      border-radius: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.9rem;
-      transition: all 0.25s ease;
-      display: flex;
+      font-size: 0.85rem;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
-    nav button:hover, nav button.active {
-      background: var(--primary-accent);
-      color: #000;
-      border-color: var(--primary-accent);
-      box-shadow: 0 4px 12px rgba(198, 160, 82, 0.3);
+    nav button:hover {
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateY(-1px);
+    }
+    nav button.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--primary-accent));
+      color: #111;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(212, 175, 98, 0.28);
     }
 
-    .container { padding: 25px; max-width: 1300px; margin: 0 auto; }
+    .container { padding: 24px 20px; max-width: 1320px; margin: 0 auto; }
 
     .card {
       background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 24px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
     .card h2 {
-      font-size: 1.2rem;
-      color: var(--primary-accent);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-light);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--card-border);
-      padding-bottom: 12px;
-      margin-bottom: 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
+    .card h2 i { color: var(--primary-accent); margin-right: 4px; }
 
     .profile-hero-banner {
-      background: linear-gradient(180deg, rgba(18, 18, 18, 0.25) 0%, rgba(18, 18, 18, 0.88) 100%),
+      background: linear-gradient(180deg, rgba(11, 11, 14, 0.25) 0%, rgba(11, 11, 14, 0.92) 100%),
                   url('{{ asset("assets/hero-bg.jpg") }}') center/cover no-repeat;
-      border-radius: 16px;
-      padding: 40px 30px;
-      margin-bottom: 25px;
-      border: 1px solid rgba(198, 160, 82, 0.4);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 0 1px rgba(198,160,82,0.1);
+      border-radius: 22px;
+      padding: 32px 28px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      min-height: 220px;
+      min-height: 175px;
     }
     .profile-hero-banner h2 {
-      font-size: 2.2rem;
-      color: var(--primary-accent);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      color: var(--gold-bright);
       font-weight: 800;
-      margin-bottom: 8px;
-      text-shadow: 0 2px 12px rgba(0,0,0,0.9), 0 0 30px rgba(198,160,82,0.4);
+      margin-bottom: 6px;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.85);
     }
     .profile-hero-banner p {
-      color: #e8d9b8;
-      font-size: 1rem;
-      max-width: 750px;
-      margin-bottom: 18px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+      color: #d6cbb5;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
     }
-    .profile-meta-tags { display: flex; gap: 15px; flex-wrap: wrap; }
+    .profile-meta-tags { display: flex; gap: 8px; flex-wrap: wrap; }
     .meta-tag {
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(198, 160, 82, 0.5);
-      color: var(--primary-accent);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.85rem;
+      background: rgba(15, 15, 20, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 98, 0.35);
+      color: var(--gold-bright);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
       text-decoration: none;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: all 0.2s;
+      gap: 6px;
+      transition: all 0.2s ease;
     }
-    .meta-tag:hover { background: var(--primary-accent); color: #000; }
+    .meta-tag:hover { background: var(--primary-accent); color: #111; transform: translateY(-1px); }
 
-    .search-box { position: relative; margin-bottom: 16px; }
+    .search-box { position: relative; margin-bottom: 14px; }
     .search-box i {
       position: absolute;
-      left: 14px;
+      left: 15px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
+      font-size: 0.9rem;
     }
-    .search-box input { padding-left: 40px; margin-bottom: 0; }
+    .search-box input { padding-left: 42px; margin-bottom: 0; border-radius: 14px; }
 
-    .filter-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      display: block;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
     .filter-bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
     }
+    .filter-bar::-webkit-scrollbar { display: none; }
     .filter-btn {
-      background: #222;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-muted);
       border: 1px solid var(--card-border);
-      padding: 8px 16px;
-      border-radius: 20px;
+      padding: 7px 15px;
+      border-radius: 999px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.81rem;
+      font-weight: 600;
       white-space: nowrap;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--primary-accent);
-      color: #000;
+    .filter-btn:hover { background: rgba(255, 255, 255, 0.09); color: var(--text-light); }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--primary-accent));
+      color: #111;
       font-weight: 700;
-      border-color: var(--primary-accent);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(212, 175, 98, 0.25);
     }
 
     .product-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      gap: 16px;
+      margin-top: 6px;
     }
-    @media (max-width: 960px) {
-      .product-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media (max-width: 960px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) {
+      header { padding: 12px 16px; }
+      .container { padding: 16px 14px; }
       .product-grid { grid-template-columns: 1fr; }
     }
 
     .product-card {
-      background: #202020;
+      background: var(--surface-2);
       border: 1px solid var(--card-border);
-      border-radius: 12px;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.25s, box-shadow 0.25s;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s, border-color 0.3s;
     }
     .product-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-      border-color: var(--primary-accent);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+      border-color: var(--border-gold);
     }
     .product-img-wrapper {
       width: 100%;
-      height: 155px;
-      background: #151515;
+      height: 150px;
+      background: #141418;
       overflow: hidden;
       position: relative;
     }
-    .product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+    .product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
     .product-card:hover .product-img { transform: scale(1.06); }
     .unit-badge {
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(0,0,0,0.8);
-      color: var(--primary-accent);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: bold;
-      border: 1px solid var(--primary-accent);
+      background: rgba(11, 11, 14, 0.72);
+      backdrop-filter: blur(8px);
+      color: var(--gold-bright);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 98, 0.35);
     }
     .product-details {
-      padding: 15px;
+      padding: 14px 15px 15px;
       display: flex;
       flex-direction: column;
       flex: 1;
       justify-content: space-between;
+      gap: 10px;
     }
-    .product-title { font-size: 0.95rem; font-weight: 700; color: var(--text-light); margin-bottom: 4px; }
-    .product-category { font-size: 0.75rem; color: var(--primary-accent); text-transform: uppercase; font-weight: 600; margin-bottom: 6px; }
-    .product-price { font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
-    .product-subprice { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; display: block; margin-top: 2px; }
-    .product-stock { font-size: 0.8rem; margin-bottom: 10px; font-weight: 600; }
+    .product-category { font-size: 0.7rem; color: var(--primary-accent); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .product-title { font-size: 0.95rem; font-weight: 700; color: var(--text-light); margin-bottom: 6px; line-height: 1.35; }
+    .product-price { font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .product-subprice { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; display: block; margin-top: 2px; }
+    .product-stock { font-size: 0.76rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
     .stock-ok { color: var(--success); }
     .stock-empty { color: var(--danger); }
 
     .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn-add-cart {
-      background: var(--primary-accent);
-      color: #000;
+      background: linear-gradient(135deg, var(--gold-bright), var(--primary-accent));
+      color: #111;
       border: none;
-      padding: 9px 10px;
-      border-radius: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
       font-weight: 700;
       cursor: pointer;
       flex: 1;
-      transition: background 0.2s;
-      font-size: 0.82rem;
+      transition: transform 0.2s, filter 0.2s;
+      font-size: 0.81rem;
     }
-    .btn-add-cart:hover { background: var(--gold-hover); }
-    .btn-add-cart:disabled { background: #3a3a3a; color: #777; cursor: not-allowed; }
+    .btn-add-cart:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-add-cart:disabled { background: rgba(255,255,255,0.08); color: #666; cursor: not-allowed; }
     .btn-add-half {
-      background: #2b2b2b;
-      color: var(--primary-accent);
-      border: 1px solid var(--primary-accent);
+      background: rgba(212, 175, 98, 0.1);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 98, 0.35);
       padding: 9px 10px;
-      border-radius: 8px;
+      border-radius: 11px;
       font-weight: 700;
       cursor: pointer;
       flex: 1;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
+      transition: all 0.2s;
     }
-    .btn-add-half:hover { background: var(--primary-accent); color: #000; }
-    .btn-add-half:disabled { border-color: #444; color: #666; cursor: not-allowed; }
+    .btn-add-half:hover:not(:disabled) { background: var(--primary-accent); color: #111; }
+    .btn-add-half:disabled { border-color: rgba(255,255,255,0.08); color: #555; cursor: not-allowed; }
     .btn-add-custom {
-      background: #1f2d24;
+      background: rgba(52, 211, 153, 0.12);
       color: var(--success);
-      border: 1px solid var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 8px 10px;
-      border-radius: 8px;
+      border-radius: 11px;
       font-weight: 700;
       cursor: pointer;
       width: 100%;
       margin-top: 6px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      transition: all 0.2s;
     }
-    .btn-add-custom:hover { background: var(--success); color: #000; }
-    .btn-add-custom:disabled { border-color: #444; color: #666; background: #222; cursor: not-allowed; }
+    .btn-add-custom:hover:not(:disabled) { background: var(--success); color: #091a12; }
+    .btn-add-custom:disabled { border-color: rgba(255,255,255,0.08); color: #555; background: transparent; cursor: not-allowed; }
 
     /* PAGINATION */
     .pagination-bar {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 8px;
-      margin-top: 22px;
+      gap: 6px;
+      margin-top: 20px;
       flex-wrap: wrap;
     }
     .page-btn {
-      background: #222;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-light);
       border: 1px solid var(--card-border);
-      padding: 7px 14px;
-      border-radius: 8px;
+      padding: 7px 13px;
+      border-radius: 10px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
+      transition: all 0.2s;
     }
     .page-btn.active, .page-btn:hover:not(:disabled) {
       background: var(--primary-accent);
-      color: #000;
-      border-color: var(--primary-accent);
+      color: #111;
+      border-color: transparent;
     }
-    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     /* PAYMENT METHOD TOGGLE */
-    .pay-method-group {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .pay-method-group { display: flex; gap: 8px; margin-bottom: 14px; }
     .pay-method-btn {
       flex: 1;
-      background: #252525;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-light);
       border: 1px solid var(--card-border);
       padding: 10px;
-      border-radius: 8px;
+      border-radius: 12px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      transition: all 0.2s;
     }
     .pay-method-btn.active {
-      background: var(--primary-accent);
-      color: #000;
-      border-color: var(--primary-accent);
+      background: linear-gradient(135deg, var(--gold-bright), var(--primary-accent));
+      color: #111;
+      border-color: transparent;
     }
 
-    /* ENCYCLOPEDIA GRID */
-    .nusantara-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
+    /* NUSANTARA INTERACTIVE FLAVOR GUIDE */
+    .nusantara-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
-    .nusantara-item {
-      background: #202020;
+    .nusantara-chip {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
       border: 1px solid var(--card-border);
-      border-left: 4px solid var(--primary-accent);
-      border-radius: 10px;
-      padding: 16px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .nusantara-item h4 { color: var(--primary-accent); font-size: 1rem; margin-bottom: 4px; }
-    .nusantara-item small { display: block; color: var(--text-muted); font-size: 0.78rem; margin-bottom: 8px; }
-    .nusantara-item p { font-size: 0.86rem; color: var(--text-light); }
+    .nusantara-chip:hover { color: var(--text-light); background: rgba(255, 255, 255, 0.08); }
+    .nusantara-chip.active {
+      background: rgba(212, 175, 98, 0.16);
+      color: var(--gold-bright);
+      border-color: var(--border-gold);
+    }
+    .nusantara-detail {
+      background: var(--surface-2);
+      border: 1px solid var(--card-border);
+      border-left: 3px solid var(--primary-accent);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nusantara-detail h4 { color: var(--gold-bright); font-size: 1rem; margin-bottom: 2px; }
+    .nusantara-detail small { color: var(--text-muted); font-size: 0.78rem; display: block; margin-bottom: 6px; }
+    .nusantara-detail p { font-size: 0.86rem; color: var(--text-light); }
+    .flavor-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .flavor-tag {
+      background: rgba(212, 175, 98, 0.12);
+      color: var(--gold-bright);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
 
     .btn-wa-order {
-      background: #25D366;
+      background: linear-gradient(135deg, #25D366, #1fb858);
       color: #fff;
       border: none;
-      padding: 14px;
-      border-radius: 10px;
-      font-size: 1.05rem;
-      font-weight: 800;
+      padding: 13px;
+      border-radius: 13px;
+      font-size: 0.96rem;
+      font-weight: 700;
       width: 100%;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      transition: background 0.2s;
+      gap: 9px;
+      transition: transform 0.2s, filter 0.2s;
+      box-shadow: 0 8px 20px rgba(37, 211, 102, 0.22);
     }
-    .btn-wa-order:hover { background: #1eb956; }
+    .btn-wa-order:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
     .pin-wrapper { position: relative; margin-bottom: 12px; }
     .pin-wrapper input { margin-bottom: 0; padding-right: 44px; }
     .pin-toggle-btn {
       position: absolute;
-      right: 10px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       background: transparent;
       border: none;
       color: var(--text-muted);
       cursor: pointer;
-      font-size: 1rem;
+      font-size: 0.95rem;
       padding: 4px;
     }
     .pin-toggle-btn:hover { color: var(--primary-accent); }
 
     .gps-box {
-      background: #202020;
+      background: var(--surface-2);
       border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 11px 14px;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
     }
     .gps-map-preview {
       width: 100%;
       height: 200px;
       border: 1px solid var(--card-border);
-      border-radius: 8px;
+      border-radius: 12px;
       margin-bottom: 12px;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(5, 5, 8, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -427,12 +489,13 @@
       padding: 20px;
     }
     .modal-box {
-      background: var(--card-bg);
+      background: #17171d;
       border: 1px solid var(--card-border);
-      border-radius: 14px;
+      border-radius: 20px;
       padding: 24px;
       width: 100%;
       max-width: 440px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
     }
     .modal-header {
       display: flex;
@@ -442,43 +505,56 @@
       padding-bottom: 12px;
       margin-bottom: 16px;
     }
-    .modal-header h3 { color: var(--primary-accent); font-size: 1.1rem; }
+    .modal-header h3 { color: var(--gold-bright); font-size: 1.05rem; font-weight: 700; }
     .modal-close {
-      background: #2a2a2a;
+      background: rgba(255, 255, 255, 0.06);
       color: #fff;
       border: none;
       width: 32px;
       height: 32px;
-      border-radius: 6px;
+      border-radius: 999px;
       cursor: pointer;
       font-size: 1rem;
+      transition: background 0.2s;
     }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.14); }
 
     .hidden { display: none !important; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    table th, table td { border: 1px solid var(--card-border); padding: 12px; text-align: left; font-size: 0.88rem; }
-    table th { background: #222; color: var(--primary-accent); font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    table th, table td { border-bottom: 1px solid var(--card-border); padding: 11px 12px; text-align: left; font-size: 0.85rem; }
+    table th { background: rgba(255, 255, 255, 0.03); color: var(--gold-bright); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 
     input, select, textarea {
-      background: #222;
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--card-border);
       color: #fff;
-      padding: 10px;
-      border-radius: 8px;
+      padding: 10px 13px;
+      border-radius: 12px;
       width: 100%;
       margin-bottom: 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
     }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-accent);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    select option { background: #18181f; color: #fff; }
 
     .btn-sm {
-      background: #2a2a2a;
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text-light);
       border: 1px solid var(--card-border);
       padding: 6px 12px;
-      border-radius: 6px;
+      border-radius: 999px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.2s;
     }
-    .btn-sm:hover { background: var(--primary-accent); color: #000; }
+    .btn-sm:hover { background: var(--primary-accent); color: #111; border-color: transparent; }
 
     /* PRINT NOTA TEPAT 1 HALAMAN */
     #receipt-print { display: none; }
@@ -509,39 +585,38 @@
 <body>
 
   <header>
-    <div class="brand-logo-container">
-      <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Logo Moro Jodho Tobacco" class="brand-logo-img">
+    <a href="{{ route('home') }}" class="brand-logo-container">
+      <img src="{{ asset('assets/logo-icon.jpg') }}" alt="Moro Jodho" class="brand-logo-img">
       <div class="brand-title">
-        <h1>Moro Jodho Tobacco</h1>
-        <p>Toko Tembakau &amp; Perlengkapan Meracik</p>
+        <h1>Moro Jodho</h1>
       </div>
-    </div>
+    </a>
     <nav>
-      <button onclick="switchRole('customer')" id="btn-customer" class="active"><i class="fa-solid fa-store"></i> Katalog &amp; Pesan</button>
+      <button onclick="switchRole('customer')" id="btn-customer" class="active"><i class="fa-solid fa-store"></i> Katalog</button>
       <button onclick="switchRole('kasir')" id="btn-kasir"><i class="fa-solid fa-cash-register"></i> Kasir</button>
-      <button onclick="logout()" id="btn-logout" class="hidden" style="background: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+      <button onclick="logout()" id="btn-logout" class="hidden" style="background: rgba(248, 113, 113, 0.16); color: var(--danger); border-color: rgba(248, 113, 113, 0.35);"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
     </nav>
   </header>
 
   <div class="container">
 
     <!-- FORM MASUK KASIR -->
-    <div id="section-login" class="card hidden" style="max-width: 420px; margin: 40px auto;">
-      <h2><i class="fa-solid fa-lock"></i> Masuk Halaman Kasir</h2>
+    <div id="section-login" class="card hidden" style="max-width: 400px; margin: 40px auto;">
+      <h2><i class="fa-solid fa-lock"></i> Masuk Kasir</h2>
       <form onsubmit="handleLogin(event)">
-        <label style="font-size: 0.85rem; color: var(--text-muted);">Nama Kasir</label>
-        <input type="text" id="login-username" placeholder="Masukkan nama Anda..." required>
-        <label style="font-size: 0.85rem; color: var(--text-muted);">Kode Masuk Kasir (Dari Pemilik)</label>
+        <label style="font-size: 0.8rem; color: var(--text-muted); display:block; margin-bottom:5px;">Nama Kasir</label>
+        <input type="text" id="login-username" placeholder="Nama Anda" required>
+        <label style="font-size: 0.8rem; color: var(--text-muted); display:block; margin-bottom:5px;">Kode Kasir</label>
         <div class="pin-wrapper">
-          <input type="password" id="login-password" placeholder="Masukkan kode dari pemilik..." required>
-          <button type="button" class="pin-toggle-btn" onclick="togglePin('login-password', this)" title="Lihat / Sembunyikan Kode">
+          <input type="password" id="login-password" placeholder="Kode masuk" required>
+          <button type="button" class="pin-toggle-btn" onclick="togglePin('login-password', this)" title="Lihat / Sembunyikan">
             <i class="fa-solid fa-eye"></i>
           </button>
         </div>
-        <button type="submit" class="btn-add-cart" style="margin-top: 10px; width: 100%;">Masuk Sekarang</button>
+        <button type="submit" class="btn-add-cart" style="margin-top: 6px; width: 100%; padding: 11px;">Masuk</button>
       </form>
-      <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 15px; text-align: center;">
-        Tidak perlu scan QR. Saat berhasil login, kehadiran (<b>Hadir / Masuk</b>) otomatis tercatat secara real-time.
+      <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 12px; text-align: center;">
+        <i class="fa-solid fa-circle-check" style="color: var(--success);"></i> Absen hadir tercatat otomatis saat login.
       </p>
     </div>
 
@@ -550,40 +625,35 @@
 
       <div class="profile-hero-banner">
         <h2>Moro Jodho Tobacco</h2>
-        <p>Menyediakan tembakau racik, original, flavor, racik rokok, alat linting, dll.</p>
+        <p>Tembakau Racik &bull; Original &bull; Flavor &bull; Alat Linting</p>
         <div class="profile-meta-tags">
           <a href="https://maps.app.goo.gl/DZRpVj27LzvUehgQ6" target="_blank" class="meta-tag">
-            <i class="fa-solid fa-location-dot"></i> Jl. Simongan, Semarang (Google Maps)
+            <i class="fa-solid fa-location-dot"></i> Simongan, Semarang
           </a>
           <a href="https://wa.me/6285728040343" target="_blank" class="meta-tag">
-            <i class="fa-brands fa-whatsapp"></i> +62 857-2804-0343
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
           </a>
-          <span class="meta-tag">
-            <i class="fa-solid fa-clock"></i> Buka Setiap Hari: 09:00 - 21:00 WIB
-          </span>
-          <span class="meta-tag">
-            <i class="fa-solid fa-qrcode"></i> Menerima Cash &amp; QRIS
-          </span>
+          <span class="meta-tag"><i class="fa-solid fa-clock"></i> 09:00 – 21:00</span>
+          <span class="meta-tag"><i class="fa-solid fa-qrcode"></i> Cash &amp; QRIS</span>
         </div>
       </div>
 
-      <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+      <div style="display: flex; gap: 22px; flex-wrap: wrap;">
 
-        <div style="flex: 2; min-width: 320px;">
+        <div style="flex: 2; min-width: 310px;">
           <div class="card">
-            <h2><i class="fa-solid fa-boxes-stacked"></i> Katalog Produk Tembakau &amp; Perlengkapan</h2>
+            <h2><i class="fa-solid fa-boxes-stacked"></i> Katalog</h2>
 
             <div class="search-box">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="customer-search" placeholder="Cari nama barang yang ingin dibeli..." oninput="setSearch('customer', this.value)">
+              <input type="text" id="customer-search" placeholder="Cari produk..." oninput="setSearch('customer', this.value)">
             </div>
 
-            <span class="filter-label">1. Pilih Jenis Barang</span>
             <div class="filter-bar" id="customer-cat-bar">
-              <button class="filter-btn active" onclick="filterKategori('customer', 'all', this)">Semua Produk</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau original', this)">Tembakau Original</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau flavor', this)">Tembakau Flavor</button>
-              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau racik rokok', this)">Tembakau Racik Rokok</button>
+              <button class="filter-btn active" onclick="filterKategori('customer', 'all', this)">Semua</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau original', this)">Original</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau flavor', this)">Flavor</button>
+              <button class="filter-btn" onclick="filterKategori('customer', 'tembakau racik rokok', this)">Racik Rokok</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'alat linting', this)">Alat Linting</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'filter', this)">Filter</button>
               <button class="filter-btn" onclick="filterKategori('customer', 'papir', this)">Papir</button>
@@ -592,11 +662,10 @@
               <button class="filter-btn" onclick="filterKategori('customer', 'dll', this)">Dll</button>
             </div>
 
-            <span class="filter-label">2. Pilih Takaran Ons (Khusus Tembakau)</span>
             <div class="filter-bar" id="customer-ons-bar">
               <button class="filter-btn active" onclick="filterOns('customer', 'all', this)">Semua Takaran</button>
-              <button class="filter-btn" onclick="filterOns('customer', '1_ons', this)">1 Ons (100 gram)</button>
-              <button class="filter-btn" onclick="filterOns('customer', 'setengah_ons', this)">1/2 Ons (50 gram)</button>
+              <button class="filter-btn" onclick="filterOns('customer', '1_ons', this)">1 Ons (100g)</button>
+              <button class="filter-btn" onclick="filterOns('customer', 'setengah_ons', this)">1/2 Ons (50g)</button>
             </div>
 
             <div class="product-grid" id="customer-catalog-grid"></div>
@@ -605,72 +674,45 @@
         </div>
 
         <div style="flex: 1; min-width: 280px;">
-          <div class="card" style="position: sticky; top: 85px;">
-            <h2><i class="fa-solid fa-cart-shopping"></i> Keranjang Pesanan</h2>
-            <div id="wa-cart-list" style="margin-bottom: 15px;"></div>
+          <div class="card" style="position: sticky; top: 82px;">
+            <h2><i class="fa-solid fa-cart-shopping"></i> Keranjang</h2>
+            <div id="wa-cart-list" style="margin-bottom: 14px;"></div>
             <hr style="border: none; border-top: 1px dashed var(--card-border); margin: 12px 0;">
-            <p style="font-weight: bold; font-size: 1.1rem; display: flex; justify-content: space-between; margin-bottom: 15px;">
-              Total Perkiraan: <span id="wa-cart-total" style="color: var(--primary-accent);">Rp 0</span>
+            <p style="font-weight: 700; font-size: 1.05rem; display: flex; justify-content: space-between; margin-bottom: 14px;">
+              Total <span id="wa-cart-total" style="color: var(--gold-bright);">Rp 0</span>
             </p>
             <button class="btn-wa-order" onclick="kirimPesananWA()">
               <i class="fa-brands fa-whatsapp"></i> Pesan via WhatsApp
             </button>
-            <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 10px; text-align: center;">
-              Pembayaran di toko mendukung <b>Tunai (Cash)</b> dan <b>QRIS</b>.
-            </p>
           </div>
         </div>
 
       </div>
 
-      <!-- ENSIKLOPEDIA TEMBAKAU NUSANTARA (SABANG - MERAUKE) -->
+      <!-- PETA RASA NUSANTARA (RINGKAS & INTERAKTIF) -->
       <div class="card">
-        <h2><i class="fa-solid fa-leaf"></i> Mengenal Jenis Tembakau Nusantara (Sabang sampai Merauke)</h2>
-        <div class="nusantara-grid">
-          <div class="nusantara-item">
-            <h4>1. Tembakau Gayo (Aceh - Sabang)</h4>
-            <small>Asal: Dataran Tinggi Gayo, Aceh</small>
-            <p>Memiliki aroma tajam dengan karakter rempah pegunungan, rasa kuat (bold), dan mantap di tenggorokan.</p>
+        <h2><i class="fa-solid fa-leaf"></i> Peta Rasa Nusantara</h2>
+        <div class="nusantara-chips" id="nusantara-chips">
+          <button type="button" class="nusantara-chip active" onclick="selectNusantara('gayo', this)">Gayo</button>
+          <button type="button" class="nusantara-chip" onclick="selectNusantara('deli', this)">Deli</button>
+          <button type="button" class="nusantara-chip" onclick="selectNusantara('mole', this)">Mole</button>
+          <button type="button" class="nusantara-chip" onclick="selectNusantara('vorstenlanden', this)">Vorstenlanden</button>
+          <button type="button" class="nusantara-chip" onclick="selectNusantara('temanggung', this)">Temanggung</button>
+          <button type="button" class="nusantara-chip" onclick="selectNusantara('madura', this)">Madura</button>
+          <button type="button" class="nusantara-chip" onclick="selectNusantara('lombok', this)">Virginia Lombok</button>
+          <button type="button" class="nusantara-chip" onclick="selectNusantara('bone', this)">Bone</button>
+          <button type="button" class="nusantara-chip" onclick="selectNusantara('baliem', this)">Baliem</button>
+        </div>
+        <div class="nusantara-detail" id="nusantara-detail">
+          <div>
+            <h4>Tembakau Gayo</h4>
+            <small>Dataran Tinggi Gayo, Aceh</small>
+            <p>Aroma rempah pegunungan yang tajam dengan karakter kuat dan mantap.</p>
           </div>
-          <div class="nusantara-item">
-            <h4>2. Tembakau Deli (Sumatra Utara)</h4>
-            <small>Asal: Deli Serdang, Sumatra Utara</small>
-            <p>Daun tipis, elastis, dan berwarna cokelat cerah. Terkenal di seluruh dunia sebagai daun pembalut cerutu premium.</p>
-          </div>
-          <div class="nusantara-item">
-            <h4>3. Tembakau Mole (Jawa Barat)</h4>
-            <small>Asal: Sumedang &amp; Garut, Jawa Barat</small>
-            <p>Tekstur lembut dengan olahan rasa manis legit, aroma madu atau karamel yang harum, dan hisapan ringan.</p>
-          </div>
-          <div class="nusantara-item">
-            <h4>4. Tembakau Vorstenlanden (Jawa Tengah)</h4>
-            <small>Asal: Klaten &amp; Boyolali, Jawa Tengah</small>
-            <p>Aroma sedap, gurih, dan halus. Sangat cocok untuk racikan kretek maupun lintingan harian yang tidak menyengat.</p>
-          </div>
-          <div class="nusantara-item">
-            <h4>5. Tembakau Temanggung &amp; Srinthil</h4>
-            <small>Asal: Lereng Gunung Sumbing &amp; Sindoro</small>
-            <p>Legendaris dengan kandungan nikotin tinggi, aroma pekat khas, dan rasa gurih yang menjadi kunci racikan kretek.</p>
-          </div>
-          <div class="nusantara-item">
-            <h4>6. Tembakau Madura &amp; Besuki (Jawa Timur)</h4>
-            <small>Asal: Pamekasan, Sumenep &amp; Jember</small>
-            <p>Harum menyengat, daya bakar baik, serta rasa gurih manis yang hangat di setiap tarikan.</p>
-          </div>
-          <div class="nusantara-item">
-            <h4>7. Tembakau Virginia Lombok (NTB)</h4>
-            <small>Asal: Lombok Timur &amp; Tengah, NTB</small>
-            <p>Berwarna kuning keemasan hasil pengeringan oven, rasa ringan cenderung manis alami dan pembakaran rata.</p>
-          </div>
-          <div class="nusantara-item">
-            <h4>8. Tembakau Bone / Soppeng (Sulawesi)</h4>
-            <small>Asal: Sulawesi Selatan</small>
-            <p>Aroma kayu manis alami, rasa hangat dan pulen, sering dinikmati langsung maupun dicampur cengkeh.</p>
-          </div>
-          <div class="nusantara-item">
-            <h4>9. Tembakau Lembah Baliem (Papua - Merauke)</h4>
-            <small>Asal: Pegunungan Tengah Papua</small>
-            <p>Tembakau tradisional pegunungan yang diolah alami tanpa bahan tambahan, berkarakter earthy dan murni.</p>
+          <div class="flavor-tags">
+            <span class="flavor-tag">Bold</span>
+            <span class="flavor-tag">Rempah</span>
+            <span class="flavor-tag">Pekat</span>
           </div>
         </div>
       </div>
@@ -680,27 +722,26 @@
     <!-- TAMPILAN KASIR -->
     <div id="section-kasir" class="hidden">
 
-      <div class="filter-bar" id="kasir-nav-tabs" style="margin-bottom: 20px;">
-        <button class="filter-btn active" onclick="switchKasirTab('transaksi', this)"><i class="fa-solid fa-cash-register"></i> Transaksi Kasir</button>
-        <button class="filter-btn" onclick="switchKasirTab('laporan', this)"><i class="fa-solid fa-receipt"></i> Laporan Penjualan</button>
-        <button class="filter-btn" onclick="switchKasirTab('absensi', this)"><i class="fa-solid fa-clipboard-user"></i> Absensi &amp; Lokasi</button>
+      <div class="filter-bar" id="kasir-nav-tabs" style="margin-bottom: 18px;">
+        <button class="filter-btn active" onclick="switchKasirTab('transaksi', this)"><i class="fa-solid fa-cash-register"></i> Transaksi</button>
+        <button class="filter-btn" onclick="switchKasirTab('laporan', this)"><i class="fa-solid fa-receipt"></i> Riwayat</button>
+        <button class="filter-btn" onclick="switchKasirTab('absensi', this)"><i class="fa-solid fa-clipboard-user"></i> Absensi</button>
       </div>
 
       <!-- TAB 1: TRANSAKSI KASIR -->
       <div id="kasir-tab-transaksi" class="card">
-        <h2><i class="fa-solid fa-cart-plus"></i> Kasir Penjualan Toko</h2>
+        <h2><i class="fa-solid fa-cart-plus"></i> Kasir</h2>
 
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="kasir-search" placeholder="Cari nama barang..." oninput="setSearch('kasir', this.value)">
+          <input type="text" id="kasir-search" placeholder="Cari produk..." oninput="setSearch('kasir', this.value)">
         </div>
 
-        <span class="filter-label">1. Pilih Jenis Barang</span>
         <div class="filter-bar" id="kasir-cat-bar">
-          <button class="filter-btn active" onclick="filterKategori('kasir', 'all', this)">Semua Produk</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau original', this)">Tembakau Original</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau flavor', this)">Tembakau Flavor</button>
-          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau racik rokok', this)">Tembakau Racik Rokok</button>
+          <button class="filter-btn active" onclick="filterKategori('kasir', 'all', this)">Semua</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau original', this)">Original</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau flavor', this)">Flavor</button>
+          <button class="filter-btn" onclick="filterKategori('kasir', 'tembakau racik rokok', this)">Racik Rokok</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'alat linting', this)">Alat Linting</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'filter', this)">Filter</button>
           <button class="filter-btn" onclick="filterKategori('kasir', 'papir', this)">Papir</button>
@@ -709,28 +750,26 @@
           <button class="filter-btn" onclick="filterKategori('kasir', 'dll', this)">Dll</button>
         </div>
 
-        <span class="filter-label">2. Pilih Takaran / Beli Bebas (Khusus Tembakau)</span>
         <div class="filter-bar" id="kasir-ons-bar">
-          <button class="filter-btn active" onclick="filterOns('kasir', 'all', this)">Semua Pilihan</button>
-          <button class="filter-btn" onclick="filterOns('kasir', '1_ons', this)">1 Ons (100 gram)</button>
-          <button class="filter-btn" onclick="filterOns('kasir', 'setengah_ons', this)">1/2 Ons (50 gram)</button>
-          <button class="filter-btn" onclick="filterOns('kasir', 'custom', this)">Beli Bebas (Nominal Uang)</button>
+          <button class="filter-btn active" onclick="filterOns('kasir', 'all', this)">Semua</button>
+          <button class="filter-btn" onclick="filterOns('kasir', '1_ons', this)">1 Ons</button>
+          <button class="filter-btn" onclick="filterOns('kasir', 'setengah_ons', this)">1/2 Ons</button>
+          <button class="filter-btn" onclick="filterOns('kasir', 'custom', this)">Beli Bebas</button>
         </div>
 
-        <div style="display: flex; gap: 24px; flex-wrap: wrap;">
-          <div style="flex: 2; min-width: 320px;">
+        <div style="display: flex; gap: 22px; flex-wrap: wrap;">
+          <div style="flex: 2; min-width: 310px;">
             <div class="product-grid" id="kasir-catalog-grid"></div>
             <div class="pagination-bar" id="kasir-pagination"></div>
           </div>
-          <div style="flex: 1; min-width: 300px; background: #202020; padding: 20px; border-radius: 12px; border: 1px solid var(--card-border);">
-            <h3>Detail Nota Belanja</h3>
-            <div id="cart-pos-items" style="margin: 15px 0;"></div>
-            <hr style="margin: 12px 0; border-color: var(--card-border);">
-            <p style="font-weight: bold; font-size: 1.15rem; display: flex; justify-content: space-between; margin-bottom: 12px;">
-              Total Tagihan: <span id="cart-pos-total" style="color: var(--primary-accent);">Rp 0</span>
+          <div style="flex: 1; min-width: 290px; background: var(--surface-2); padding: 20px; border-radius: 18px; border: 1px solid var(--card-border); align-self: flex-start; position: sticky; top: 82px;">
+            <h3 style="font-size: 1rem; color: var(--gold-bright);">Nota Belanja</h3>
+            <div id="cart-pos-items" style="margin: 14px 0;"></div>
+            <hr style="margin: 12px 0; border: none; border-top: 1px dashed var(--card-border);">
+            <p style="font-weight: 700; font-size: 1.1rem; display: flex; justify-content: space-between; margin-bottom: 12px;">
+              Total <span id="cart-pos-total" style="color: var(--gold-bright);">Rp 0</span>
             </p>
 
-            <label style="font-size: 0.85rem; display:block; margin-bottom:6px;">Metode Pembayaran:</label>
             <div class="pay-method-group">
               <button type="button" class="pay-method-btn active" id="pay-btn-cash" onclick="setPaymentMethod('Cash')">
                 <i class="fa-solid fa-money-bill-wave"></i> Cash
@@ -741,39 +780,39 @@
             </div>
 
             <div id="cash-input-wrap">
-              <label style="font-size: 0.85rem;">Uang Tunai Pembeli (Rp):</label>
-              <input type="text" inputmode="numeric" id="bayar-uang" placeholder="Contoh: 50.000" oninput="formatRibuanInput(this); hitungKembalian();">
-              <p style="font-weight: bold; color: var(--danger); margin-bottom: 15px; font-size: 1.05rem;">
-                Kembalian: <span id="bayar-kembali">Rp 0</span>
+              <label style="font-size: 0.8rem; color: var(--text-muted); display:block; margin-bottom:4px;">Uang Tunai (Rp)</label>
+              <input type="text" inputmode="numeric" id="bayar-uang" placeholder="50.000" oninput="formatRibuanInput(this); hitungKembalian();">
+              <p style="font-weight: 700; color: var(--danger); margin-bottom: 14px; font-size: 0.98rem;">
+                Kembali: <span id="bayar-kembali">Rp 0</span>
               </p>
             </div>
 
-            <div id="qris-info-wrap" class="hidden" style="background:#18241d; border:1px solid var(--success); border-radius:8px; padding:10px; margin-bottom:14px; font-size:0.85rem; color:var(--success);">
-              <i class="fa-solid fa-circle-check"></i> Pembayaran QRIS sesuai total tagihan (Kembalian Rp 0).
+            <div id="qris-info-wrap" class="hidden" style="background:rgba(52, 211, 153, 0.1); border:1px solid rgba(52, 211, 153, 0.35); border-radius:10px; padding:9px 12px; margin-bottom:14px; font-size:0.8rem; color:var(--success);">
+              <i class="fa-solid fa-circle-check"></i> QRIS pas (Kembali Rp 0)
             </div>
 
-            <button class="btn-add-cart" style="width:100%;" onclick="prosesTransaksi()">Simpan &amp; Cetak Nota Belanja</button>
+            <button class="btn-add-cart" style="width:100%; padding: 11px;" onclick="prosesTransaksi()">Simpan &amp; Cetak</button>
           </div>
         </div>
       </div>
 
       <!-- TAB 2: LAPORAN PENJUALAN KASIR (HARI INI) -->
       <div id="kasir-tab-laporan" class="card hidden">
-        <h2><i class="fa-solid fa-receipt"></i> Riwayat Penjualan Hari Ini</h2>
-        <div id="kasir-laporan-summary" style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px;"></div>
+        <h2><i class="fa-solid fa-receipt"></i> Penjualan Hari Ini</h2>
+        <div id="kasir-laporan-summary" style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;"></div>
         <div style="overflow-x: auto;">
           <table>
             <thead>
               <tr>
-                <th>Nomor Nota</th>
+                <th>No. Nota</th>
                 <th>Waktu</th>
                 <th>Kasir</th>
                 <th>Metode</th>
-                <th>Barang Dibeli</th>
+                <th>Item</th>
                 <th>Total</th>
                 <th>Bayar</th>
                 <th>Kembali</th>
-                <th>Nota</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="table-kasir-laporan"></tbody>
@@ -783,19 +822,19 @@
 
       <!-- TAB 3: ABSENSI JAM KERJA KASIR + PETA LOKASI -->
       <div id="kasir-tab-absensi" class="card hidden">
-        <h2><i class="fa-solid fa-clipboard-user"></i> Absensi Kehadiran &amp; Lokasi Kasir</h2>
-        <div style="background:#18241d; border:1px solid var(--success); border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:0.86rem; color:var(--success);">
-          <i class="fa-solid fa-circle-check"></i> Kehadiran Anda (<b>Hadir / Masuk</b>) otomatis tercatat secara real-time saat login kasir tanpa perlu QR. Gunakan form di bawah hanya jika ingin mencatat shift/izin tambahan atau memperbarui lokasi.
+        <h2><i class="fa-solid fa-clipboard-user"></i> Absensi Kasir</h2>
+        <div style="background:rgba(52, 211, 153, 0.1); border:1px solid rgba(52, 211, 153, 0.35); border-radius:12px; padding:10px 14px; margin-bottom:16px; font-size:0.82rem; color:var(--success);">
+          <i class="fa-solid fa-circle-check"></i> Absen masuk tercatat otomatis saat login. Isi form di bawah hanya untuk izin atau update lokasi.
         </div>
-        <form onsubmit="simpanAbsensi(event)" style="margin-bottom: 24px;">
+        <form onsubmit="simpanAbsensi(event)" style="margin-bottom: 22px;">
           <div style="display: flex; gap: 12px; flex-wrap: wrap;">
             <select id="absen-shift" required style="flex: 1;">
               <option value="Shift 1 (09:00 - 12:00)">Shift 1 (09:00 - 12:00)</option>
               <option value="Shift 2 (12:00 - 21:00)">Shift 2 (12:00 - 21:00)</option>
-              <option value="Full Day / Lembur (09:00 - 21:00)">Full Day / Lembur (09:00 - 21:00)</option>
+              <option value="Full Day / Lembur (09:00 - 21:00)">Full Day (09:00 - 21:00)</option>
             </select>
             <select id="absen-status" required style="flex: 1;">
-              <option value="Hadir">Hadir Kerja</option>
+              <option value="Hadir">Hadir</option>
               <option value="Izin">Izin</option>
               <option value="Sakit">Sakit</option>
             </select>
@@ -804,27 +843,27 @@
           <div class="gps-box">
             <div>
               <i class="fa-solid fa-location-crosshairs" style="color: var(--primary-accent);"></i>
-              <span id="gps-status-text">Lokasi belum diambil. Tekan tombol di samping untuk cek lokasi Anda.</span>
+              <span id="gps-status-text">Lokasi belum dicek.</span>
             </div>
-            <button type="button" class="btn-sm" onclick="ambilLokasiPeta()"><i class="fa-solid fa-location-dot"></i> Periksa Lokasi</button>
+            <button type="button" class="btn-sm" onclick="ambilLokasiPeta()"><i class="fa-solid fa-location-dot"></i> Cek Lokasi</button>
           </div>
 
           <iframe id="kasir-gps-map" class="gps-map-preview hidden" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
 
-          <input type="text" id="absen-catatan" placeholder="Catatan jam kerja / lembur (Opsional)">
-          <button type="submit" class="btn-add-cart" style="width: 100%;">Simpan Absensi &amp; Lokasi</button>
+          <input type="text" id="absen-catatan" placeholder="Catatan (Opsional)">
+          <button type="submit" class="btn-add-cart" style="width: 100%; padding: 11px;">Simpan Absensi</button>
         </form>
 
-        <h3 style="font-size: 1rem; color: var(--primary-accent); margin-bottom: 10px;">Riwayat Absensi Terbaru</h3>
+        <h3 style="font-size: 0.95rem; color: var(--gold-bright); margin-bottom: 10px;">Riwayat Absensi</h3>
         <div style="overflow-x: auto;">
           <table>
             <thead>
               <tr>
                 <th>Waktu</th>
-                <th>Nama Kasir</th>
-                <th>Jam Kerja / Shift</th>
+                <th>Kasir</th>
+                <th>Shift</th>
                 <th>Status</th>
-                <th>Lokasi &amp; Akurasi</th>
+                <th>Lokasi</th>
                 <th>Catatan</th>
               </tr>
             </thead>
@@ -841,48 +880,48 @@
   <div id="modal-custom-eceran" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-scale-balanced"></i> Beli Bebas (Sesuai Uang Pembeli)</h3>
+        <h3><i class="fa-solid fa-scale-balanced"></i> Beli Bebas</h3>
         <button class="modal-close" onclick="closeCustomModal()">&times;</button>
       </div>
       <form onsubmit="submitCustomEceran(event)">
         <input type="hidden" id="custom-prod-id">
         <p id="custom-prod-info" style="font-weight:700; color:#fff; margin-bottom:12px;"></p>
 
-        <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:4px;">Uang Pembeli / Harga (Rp)</label>
-        <input type="text" inputmode="numeric" id="custom-harga-input" placeholder="Contoh: 15.000" required oninput="formatRibuanInput(this); hitungGramDariNominal();">
+        <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Nominal (Rp)</label>
+        <input type="text" inputmode="numeric" id="custom-harga-input" placeholder="15.000" required oninput="formatRibuanInput(this); hitungGramDariNominal();">
 
-        <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:4px;">Jumlah Berat (gram)</label>
+        <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Berat (gram)</label>
         <input type="number" id="custom-gram-input" min="1" required>
-        <p id="custom-stok-hint" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;"></p>
+        <p id="custom-stok-hint" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:14px;"></p>
 
-        <button type="submit" class="btn-add-cart" style="width:100%;">Masukkan ke Nota Belanja</button>
+        <button type="submit" class="btn-add-cart" style="width:100%; padding: 11px;">Tambah ke Nota</button>
       </form>
     </div>
   </div>
 
   <!-- MODAL EDIT RIWAYAT PENJUALAN (KASIR) -->
   <div id="modal-edit-kasir-penjualan" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:560px; max-height:90vh; overflow-y:auto;">
+    <div class="modal-box" style="max-width:540px; max-height:90vh; overflow-y:auto;">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Riwayat Penjualan</h3>
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Penjualan</h3>
         <button class="modal-close" onclick="closeEditKasirPenjualan()">&times;</button>
       </div>
       <form onsubmit="submitEditKasirPenjualan(event)">
         <input type="hidden" id="kasir-edit-trx-id">
         <p id="kasir-edit-trx-kode" style="font-weight:700; color:#fff; margin-bottom:12px;"></p>
-        <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:4px;">Metode Pembayaran</label>
+        <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Metode</label>
         <select id="kasir-edit-trx-metode" onchange="toggleKasirEditBayar()">
           <option value="Cash">Cash</option>
           <option value="QRIS">QRIS</option>
         </select>
-        <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:4px;">Rincian Barang (Jumlah &amp; Harga)</label>
+        <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Item</label>
         <div id="kasir-edit-trx-items" style="margin-bottom:12px;"></div>
-        <p style="font-weight:bold; margin-bottom:10px;">Total Tagihan: <span id="kasir-edit-trx-total" style="color:var(--primary-accent);">Rp 0</span></p>
+        <p style="font-weight:bold; margin-bottom:10px;">Total: <span id="kasir-edit-trx-total" style="color:var(--gold-bright);">Rp 0</span></p>
         <div id="kasir-edit-trx-bayar-wrap">
-          <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:4px;">Uang Bayar (Rp)</label>
+          <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Bayar (Rp)</label>
           <input type="text" inputmode="numeric" id="kasir-edit-trx-bayar" oninput="formatRibuanInput(this)">
         </div>
-        <button type="submit" class="btn-add-cart" style="width:100%;">Simpan Perubahan</button>
+        <button type="submit" class="btn-add-cart" style="width:100%; padding: 11px;">Simpan</button>
       </form>
     </div>
   </div>
@@ -915,6 +954,33 @@
   </div>
 
   <script>
+    const NUSANTARA_DATA = {
+      gayo: { nama: 'Tembakau Gayo', asal: 'Dataran Tinggi Gayo, Aceh', desc: 'Aroma rempah pegunungan yang tajam dengan karakter kuat dan mantap.', tags: ['Bold', 'Rempah', 'Pekat'] },
+      deli: { nama: 'Tembakau Deli', asal: 'Deli Serdang, Sumatra Utara', desc: 'Daun tipis, elastis, berwarna cokelat cerah untuk pembalut cerutu.', tags: ['Elastis', 'Cerah', 'Halus'] },
+      mole: { nama: 'Tembakau Mole', asal: 'Sumedang & Garut, Jawa Barat', desc: 'Tekstur lembut dengan rasa manis legit beraroma madu atau karamel.', tags: ['Manis', 'Lembut', 'Harum'] },
+      vorstenlanden: { nama: 'Tembakau Vorstenlanden', asal: 'Klaten & Boyolali, Jawa Tengah', desc: 'Aroma sedap, gurih, dan halus untuk lintingan harian.', tags: ['Gurih', 'Halus', 'Seimbang'] },
+      temanggung: { nama: 'Temanggung & Srinthil', asal: 'Lereng Sumbing & Sindoro', desc: 'Nikotin tinggi dengan aroma pekat khas dan rasa gurih legendaris.', tags: ['Nikotin Tinggi', 'Pekat', 'Gurih'] },
+      madura: { nama: 'Madura & Besuki', asal: 'Pamekasan, Sumenep & Jember', desc: 'Harum menyengat, daya bakar baik, dan rasa gurih manis hangat.', tags: ['Hangat', 'Harum', 'Gurih'] },
+      lombok: { nama: 'Virginia Lombok', asal: 'Lombok, NTB', desc: 'Kuning keemasan hasil oven, rasa ringan manis alami.', tags: ['Ringan', 'Manis Alami', 'Rata'] },
+      bone: { nama: 'Bone / Soppeng', asal: 'Sulawesi Selatan', desc: 'Aroma kayu manis alami dengan rasa hangat dan pulen.', tags: ['Kayu Manis', 'Hangat', 'Pulen'] },
+      baliem: { nama: 'Lembah Baliem', asal: 'Pegunungan Tengah, Papua', desc: 'Olahan tradisional alami tanpa tambahan, berkarakter earthy.', tags: ['Earthy', 'Alami', 'Murni'] },
+    };
+
+    function selectNusantara(key, btnEl) {
+      const item = NUSANTARA_DATA[key];
+      if (!item) return;
+      document.querySelectorAll('#nusantara-chips .nusantara-chip').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById('nusantara-detail').innerHTML = `
+        <div>
+          <h4>${item.nama}</h4>
+          <small>${item.asal}</small>
+          <p>${item.desc}</p>
+        </div>
+        <div class="flavor-tags">${item.tags.map(t => `<span class="flavor-tag">${t}</span>`).join('')}</div>
+      `;
+    }
+
     const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const DEFAULT_IMG = @json(asset('assets/logo-icon.jpg'));
     const TOBACCO_CATS = ['tembakau original', 'tembakau flavor', 'tembakau racik rokok', 'tembako olahan', 'original', 'racik'];
@@ -1097,8 +1163,8 @@
         }
 
         const stokHtml = isHabis
-          ? `<div class="product-stock stock-empty">Stok: Habis (0 ${p.satuan})</div>`
-          : `<div class="product-stock stock-ok">Stok tersedia: ${Number(p.stok).toLocaleString('id-ID')} ${p.satuan}</div>`;
+          ? `<div class="product-stock stock-empty">&bull; Habis</div>`
+          : `<div class="product-stock stock-ok">&bull; Stok ${Number(p.stok).toLocaleString('id-ID')} ${p.satuan}</div>`;
 
         return `
           <div class="product-card">
